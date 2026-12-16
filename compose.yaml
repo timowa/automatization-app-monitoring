@@ -1,0 +1,174 @@
+name: app-monitoring
+
+x-service-defaults: &service-defaults
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-healthcheck: &healthcheck
+  interval: 30s
+  timeout: 5s
+  retries: 3
+  start_period: 30s
+
+services:
+  grafana:
+    <<: *service-defaults
+    image: grafana/grafana:13.4.0-ubuntu@sha256:65d9af843625316b85b9cb89aad4c70f12db7238630a1cc7e66a20fc94205855
+    mem_limit: ${GRAFANA_MEM_LIMIT:-256m}
+    cpus: ${GRAFANA_CPUS:-0.50}
+    user: "472"
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/grafana_admin_password)
+        case "$$password" in *[![:graph:]]*) password=;; esac
+        if [ "$${#password}" -lt 24 ]; then
+          echo "Grafana requires a single-line password of at least 24 printable non-space characters." >&2
+          exit 1
+        fi
+        unset password
+        exec /run.sh
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_PLUGINS_PLUGIN_ADMIN_ENABLED: "false"
+      GF_PLUGINS_DISABLE_PLUGINS: "jaeger,tempo"
+      GF_PLUGINS_PUBLIC_KEY_RETRIEVAL_DISABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/overview.json
+    secrets: [grafana_admin_password]
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    networks: [monitoring, grafana-access]
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, curl, -fsS, --max-time, "4", -o, /dev/null, "http://127.0.0.1:3000/api/health"]
+
+  prometheus:
+    <<: *service-defaults
+    image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
+    mem_limit: ${PROMETHEUS_MEM_LIMIT:-384m}
+    cpus: ${PROMETHEUS_CPUS:-0.75}
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --query.max-concurrency=4
+      - --query.max-samples=5000000
+    extra_hosts:
+      node-exporter: "${MONITORING_GATEWAY:-172.31.240.1}"
+    networks: [monitoring]
+    volumes:
+      - prometheus_data:/prometheus
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, promtool, check, ready, --url=http://127.0.0.1:9090]
+
+  node-exporter:
+    <<: *service-defaults
+    image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
+    mem_limit: ${NODE_EXPORTER_MEM_LIMIT:-64m}
+    cpus: ${NODE_EXPORTER_CPUS:-0.25}
+    network_mode: host
+    pid: host
+    command:
+      - --web.listen-address=${MONITORING_GATEWAY:-172.31.240.1}:9100
+      - --path.rootfs=/host
+      - --path.procfs=/host/proc
+      - --path.sysfs=/host/sys
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.diskstats
+      - --collector.filesystem
+      - --collector.loadavg
+      - --collector.meminfo
+      - --collector.netdev
+      - --collector.processes
+      - --collector.stat
+      - '--collector.filesystem.mount-points-exclude=^/(dev|proc|sys|run/(credentials|docker|containerd)|var/lib/(docker|containerd))($$|/)'
+    volumes:
+      - /:/host:ro,rslave
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, wget, -q, -T, "4", -O, /dev/null, "http://${MONITORING_GATEWAY:-172.31.240.1}:9100/"]
+
+  cadvisor:
+    <<: *service-defaults
+    image: ghcr.io/google/cadvisor:v0.61.1@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916
+    mem_limit: ${CADVISOR_MEM_LIMIT:-128m}
+    cpus: ${CADVISOR_CPUS:-0.50}
+    user: "0:0"
+    cgroup: host
+    cap_add: [DAC_READ_SEARCH, SYS_PTRACE]
+    command:
+      - --docker_only=true
+      - --disable_root_cgroup_stats=true
+      - --store_container_labels=false
+      - --env_metadata_whitelist=
+      - --containerd=/run/containerd/containerd.sock
+      - --enable_metrics=cpu,memory,network
+      - --housekeeping_interval=30s
+      - --max_housekeeping_interval=30s
+      - --storage_duration=2m
+    networks: [monitoring]
+    volumes:
+      - type: bind
+        source: /
+        target: /rootfs
+        read_only: true
+      - type: bind
+        source: /sys
+        target: /sys
+        read_only: true
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${CONTAINERD_SOCKET:-/run/containerd/containerd.sock}
+        target: /run/containerd/containerd.sock
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      <<: *healthcheck
+      test: [CMD, /usr/bin/healthcheck.sh]
+
+networks:
+  grafana-access:
+    driver: bridge
+  monitoring:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: ${MONITORING_SUBNET:-172.31.240.0/28}
+          gateway: ${MONITORING_GATEWAY:-172.31.240.1}
+
+volumes:
+  grafana_data:
+  prometheus_data:
+
+secrets:
+  grafana_admin_password:
+    file: ./secrets/grafana_admin_password

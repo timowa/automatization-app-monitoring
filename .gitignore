@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+secrets/
+runtime/
+data/
+backups/
+*.key
+*.pem
+*.p12
+*.pfx

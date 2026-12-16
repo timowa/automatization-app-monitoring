@@ -1,0 +1,96 @@
+name: Validate monitoring stack
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configuration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate YAML and dashboard JSON
+        run: |
+          python3 -m venv "$RUNNER_TEMP/monitoring-validation"
+          source "$RUNNER_TEMP/monitoring-validation/bin/activate"
+          pip install --disable-pip-version-check PyYAML==6.0.3
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+
+          import yaml
+
+          files = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          for name in filter(None, files):
+              path = Path(name)
+              if path.suffix in {".yaml", ".yml"}:
+                  yaml.safe_load(path.read_text(encoding="utf-8-sig"))
+                  print(f"YAML OK: {path}")
+              elif path.parent == Path("grafana/dashboards") and path.suffix == ".json":
+                  dashboard = json.loads(path.read_text(encoding="utf-8"))
+                  assert dashboard["uid"] and dashboard["panels"], path
+                  print(f"Dashboard JSON OK: {path}")
+          PY
+
+      - name: Install Docker Compose v5.8.1
+        run: |
+          plugin="$HOME/.docker/cli-plugins/docker-compose"
+          mkdir -p "$(dirname "$plugin")"
+          curl --fail --silent --show-error --location \
+            https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64 \
+            --output "$plugin"
+          echo "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359  $plugin" | sha256sum --check
+          chmod +x "$plugin"
+          docker compose version
+
+      - name: Validate Compose and Prometheus
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example run --rm --no-deps --entrypoint /bin/promtool \
+            prometheus check config /etc/prometheus/prometheus.yml
+
+  secrets:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan Git history for secrets
+        run: |
+          ignored_tracked_files="$(git ls-files --cached --ignored --exclude-standard)"
+          if [[ -n "$ignored_tracked_files" ]]; then
+            echo 'Tracked files match .gitignore. Remove them from Git before merging.' >&2
+            exit 1
+          fi
+          docker run --rm --network none \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            --entrypoint /bin/sh ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            -ec 'git config --global --add safe.directory /repo; exec gitleaks git --log-opts=--all --redact /repo'
+
+  image-advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Report high and critical image vulnerabilities
+        run: |
+          images="$(docker compose --env-file .env.example config --images)"
+          while IFS= read -r image; do
+            docker run --rm -v trivy-cache:/root/.cache/trivy aquasec/trivy:0.77.0 \
+              image --image-src remote --scanners vuln --severity HIGH,CRITICAL "$image"
+          done <<< "$images"

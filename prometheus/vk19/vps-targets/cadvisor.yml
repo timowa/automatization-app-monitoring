@@ -1,0 +1,2 @@
+- targets: ["cadvisor:8080"]
+  labels: {environment: production, host: vk19}

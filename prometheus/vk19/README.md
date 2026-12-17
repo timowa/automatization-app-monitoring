@@ -1,4 +1,45 @@
-# vk19 · локальный сбор метрик продакшена
+# vk19 · мониторинг продакшена
+
+## Установка на VPS и автодеплой
+
+На самом сервере используйте `compose.yaml`, `compose.vk19.yaml` и
+`compose.vk19-vps.yaml`. Локальные экспортёры получают метки `host=vk19` и
+`environment=production`. Grafana обращается к `loki:3100` по существующей
+сети `vk19-monitoring_query`. SSH нужен только для доступа браузера к Grafana.
+Для метрик Laravel заранее подготовьте файлы из раздела «Включение».
+Файлы секретов и данные именованных томов остаются на сервере.
+
+GitHub Actions после проверок продвигает текущий коммит `master` в
+`deploy/vps`. Служба на VPS примерно раз в 90 секунд проверяет совпадение
+веток и применяет только обновления fast-forward из чистого рабочего каталога.
+Права записи в master и deploy/vps дают возможность выполнить код на VPS.
+Ограничьте запись в эти ветки доверенными участниками. Ключ VPS в GitHub не нужен.
+
+Установка из проверенной копии под root на VPS, включая обновления самой службы:
+
+```bash
+install -m 0755 deploy/update.sh /usr/local/sbin/vk19-monitoring-update
+install -m 0644 deploy/vk19-monitoring.{service,timer} /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now vk19-monitoring.timer
+journalctl -u vk19-monitoring.service -n 100
+```
+
+Для первого запуска на новой машине из каталога
+`/opt/automatization-app/automatization-app-monitoring` выполните
+`docker compose -f compose.yaml -f compose.vk19.yaml -f compose.vk19-vps.yaml up -d --wait`.
+Успех Actions означает публикацию проверенной версии. Фактический результат
+развёртывания показывает журнал службы. При ошибке проверки служба возвращает
+предыдущую версию и блокирует повтор того же SHA в `runtime/rejected-revision`.
+После устранения внешней причины очистите этот файл и запустите
+`systemctl start vk19-monitoring.service`. Новый SHA проверяется автоматически.
+
+Запустите `bash scripts/test.sh` для автономной проверки и
+`python3 scripts/check-dashboard.py --live` на VPS для проверки запросов через
+контейнер Grafana после двух опросов. Проверка выводит число рядов без текстов
+журнала. Таблицы детализации без ID показывают последние события за период.
+
+## Сбор с отдельного компьютера
 
 [Дашборд Grafana](http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19) показывает
 доступность GET /metriks, ресурсы Linux в области видимости PHP, очередь,

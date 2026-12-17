@@ -1,0 +1,84 @@
+"""Validate dashboard queries with default filters. Never print log records."""
+import argparse
+import json
+import re
+import subprocess
+import time
+from pathlib import Path
+from urllib.parse import urlencode
+
+
+def render(expr):
+    defaults = {"environment": "production", "channel": "all",
+                "log_type": "all", "log_status": "all"}
+
+    def replace(match):
+        name, fmt = match.groups()
+        return defaults.get(name, ".*" if fmt == "regex" else "")
+
+    expr = re.sub(r"\$\{(\w+):(regex|percentencode)\}", replace, expr)
+    return expr.replace("$__range", "6h")
+
+
+def execute(query, expr, loki):
+    params = {"query": expr}
+    if query["datasource"]["type"] == "loki":
+        path = "query"
+        if query["queryType"] == "range":
+            path = "query_range"
+            params.update(start=time.time_ns() - 21600 * 10**9, limit=5)
+        url = f"{loki}/loki/api/v1/{path}"
+    else:
+        url = "http://prometheus:9090/api/v1/query"
+    cmd = ["curl", "-fsS", "--max-time", "15", url + "?" + urlencode(params)]
+    if not loki.startswith("http://127.0.0.1"):
+        cmd = ["docker", "exec", "app-monitoring-grafana-1"] + cmd
+    result = json.loads(subprocess.check_output(cmd))
+    assert result["status"] == "success"
+    return result["data"]["result"]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--live", action="store_true")
+    parser.add_argument("--loki-only", action="store_true")
+    args = parser.parse_args()
+    dashboard = json.loads(Path("grafana/dashboards/vk19.json").read_text(encoding="utf-8"))
+    rules = []
+    failures = []
+    for panel in dashboard["panels"]:
+        if panel["type"] == "row":
+            continue
+        found = False
+        for query in panel["targets"]:
+            label = str(panel["id"]) + query["refId"]
+            expr = render(query["expr"])
+            assert "$" not in expr, label
+            is_log = query["datasource"]["type"] == "loki"
+            if not is_log:
+                rules.append({"record": "validation_" + label, "expr": expr})
+            if not args.live and not (is_log and args.loki_only):
+                continue
+            try:
+                rows = execute(query, expr, "http://127.0.0.1:13100" if args.loki_only else "http://loki:3100")
+                print(label, len(rows), flush=True)
+                found |= bool(rows)
+                if panel["id"] in (1, 46, 47, 48, 9):
+                    assert len(rows) == (4 if panel["id"] == 9 else 1)
+                    assert all(float(row["value"][1]) == 1 for row in rows)
+                if 50 <= panel["id"] <= 55:
+                    assert {r["metric"]["name"] for r in rows} == {
+                        "vk19-" + name for name in ("app", "mysql", "nginx", "scheduler", "queue")}
+            except (subprocess.CalledProcessError, ValueError, KeyError, AssertionError):
+                failures.append(label)
+        # Sparse event streams and ratios can legitimately be empty.
+        if args.live and not found and panel["id"] not in (27, 33, 35, 61, 62, 63, 64, 65, 66, 67):
+            failures.append(str(panel["id"]))
+    if failures:
+        raise SystemExit("Failed panel/target checks: " + ", ".join(failures))
+    if not args.live and not args.loki_only:
+        print(json.dumps({"groups": [{"name": "dashboard", "rules": rules}]}))
+
+
+if __name__ == "__main__":
+    main()

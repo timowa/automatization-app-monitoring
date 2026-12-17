@@ -26,11 +26,11 @@ scrape_configs:
 
   - job_name: node-exporter
     sample_limit: 3000
-    static_configs:
-      - targets: ["node-exporter:9100"]
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/node.yml]
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: node_(cpu_seconds_total|load(1|5|15)|memory_(MemTotal|MemAvailable|SwapTotal|SwapFree)_bytes|filesystem_(size|avail)_bytes|disk_(read_bytes|written_bytes)_total|network_(receive|transmit)_bytes_total|boot_time_seconds|processes_pids|scrape_collector_success)
+        regex: node_(cpu_seconds_total|load(1|5|15)|memory_(MemTotal|MemAvailable|SwapTotal|SwapFree)_bytes|filesystem_(size|avail)_bytes|disk_(read_bytes|written_bytes)_total|network_(receive|transmit)_(bytes|errs)_total|boot_time_seconds|processes_pids|scrape_collector_success)
         action: keep
       - source_labels: [device]
         regex: lo|veth.*|loop[0-9]+|ram[0-9]+
@@ -39,11 +39,11 @@ scrape_configs:
   - job_name: cadvisor
     sample_limit: 5000
     label_limit: 16
-    static_configs:
-      - targets: ["cadvisor:8080"]
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/cadvisor.yml]
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: container_(last_seen|cpu_usage_seconds_total|memory_working_set_bytes|network_(receive|transmit)_bytes_total)
+        regex: container_(last_seen|cpu_usage_seconds_total|memory_working_set_bytes|network_(receive|transmit)_bytes_total|fs_(reads|writes)_bytes_total)
         action: keep
       - source_labels: [id, name]
         regex: '(/system\.slice/docker-[0-9a-f]{64}\.scope|/docker/[0-9a-f]{64});.+'
@@ -51,5 +51,5 @@ scrape_configs:
       - source_labels: [interface]
         regex: lo
         action: drop
-      - regex: __name__|job|instance|id|name|cpu|interface
+      - regex: __name__|job|instance|id|name|cpu|interface|device|environment|host
         action: labelkeep

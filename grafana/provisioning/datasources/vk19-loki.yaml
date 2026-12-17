@@ -7,7 +7,7 @@ datasources:
     type: loki
     uid: vk19-loki
     access: proxy
-    url: http://vk19-tunnel:13100
+    url: $VK19_LOKI_URL
     isDefault: false
     editable: false
     jsonData:

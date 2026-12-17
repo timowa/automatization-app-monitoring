@@ -37,7 +37,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (host) (rate(node_cpu_seconds_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode=\"idle\"}[5m])))",
+          "expr": "100 * (1 - avg by (host) (rate(node_cpu_seconds_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode=\"idle\"}[5m])))",
           "legendFormat": "CPU сервера",
           "datasource": {
             "type": "prometheus",
@@ -82,7 +82,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_memory_MemAvailable_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "node_memory_MemAvailable_bytes{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "Доступная память сервера",
           "datasource": {
             "type": "prometheus",
@@ -127,7 +127,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - node_filesystem_avail_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"})",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"})",
           "legendFormat": "Заполнение корневого диска",
           "datasource": {
             "type": "prometheus",
@@ -172,7 +172,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "time() - node_boot_time_seconds{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "time() - node_boot_time_seconds{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "Время работы сервера",
           "datasource": {
             "type": "prometheus",
@@ -316,7 +316,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "node_load1{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "node_load1{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "1 мин",
           "datasource": {
             "type": "prometheus",
@@ -328,7 +328,7 @@
         },
         {
           "refId": "B",
-          "expr": "node_load5{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "node_load5{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "5 мин",
           "datasource": {
             "type": "prometheus",
@@ -340,7 +340,7 @@
         },
         {
           "refId": "C",
-          "expr": "node_load15{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "node_load15{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "15 мин",
           "datasource": {
             "type": "prometheus",
@@ -441,7 +441,7 @@
     },
     {
       "id": 45,
-      "title": "SSH-туннель",
+      "title": "Подключение к серверу",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -450,8 +450,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(vk19_ssh_connected{environment=~\"${environment:regex}\",host=\"vk19\"} and on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 1)) or on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 0)",
-          "legendFormat": "SSH-туннель",
+          "expr": "(vk19_ssh_connected{environment=~\"${environment:regex}\",host=\"vk19\"} and on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 1)) or on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 0) or on(host) (2 * up{job=\"node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\"})",
+          "legendFormat": "Подключение к серверу",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -475,9 +475,14 @@
                   "index": 0
                 },
                 "1": {
-                  "text": "Подключён",
+                  "text": "Через SSH",
                   "color": "green",
                   "index": 1
+                },
+                "2": {
+                  "text": "Напрямую",
+                  "color": "green",
+                  "index": 2
                 }
               }
             }
@@ -488,7 +493,7 @@
         },
         "overrides": []
       },
-      "description": "Состояние локального SSH-сеанса. Недоступность процесса также может означать, что расширение не запущено.",
+      "description": "На VPS проверяется прямой опрос Node Exporter. При удалённом сборе показано состояние SSH-сеанса.",
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -516,7 +521,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "up{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "expr": "up{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
           "legendFormat": "Node Exporter",
           "datasource": {
             "type": "prometheus",
@@ -581,7 +586,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "up{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}",
+          "expr": "up{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}",
           "legendFormat": "cAdvisor",
           "datasource": {
             "type": "prometheus",
@@ -637,24 +642,22 @@
     },
     {
       "id": 48,
-      "title": "Готовность Loki",
+      "title": "Доступность Loki",
       "type": "stat",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "loki",
+        "uid": "vk19-loki"
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "(vk19_loki_ready{environment=~\"${environment:regex}\",host=\"vk19\"} and on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 1))",
-          "legendFormat": "Готовность Loki",
+          "expr": "vector(1)",
+          "legendFormat": "Loki",
           "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
+            "type": "loki",
+            "uid": "vk19-loki"
           },
-          "instant": true,
-          "range": false,
-          "format": "time_series"
+          "queryType": "instant"
         }
       ],
       "fieldConfig": {
@@ -671,7 +674,7 @@
                   "index": 0
                 },
                 "1": {
-                  "text": "Готов",
+                  "text": "Отвечает",
                   "color": "green",
                   "index": 1
                 }
@@ -684,7 +687,7 @@
         },
         "overrides": []
       },
-      "description": "Проверка /ready через SSH. При недоступном туннеле состояние Loki неизвестно.",
+      "description": "Проверка выполнения запроса через источник журнала Grafana.",
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -703,7 +706,7 @@
     },
     {
       "id": 19,
-      "title": "Связь с удалёнными экспортёрами",
+      "title": "Доступность экспортёров",
       "type": "stat",
       "datasource": {
         "type": "prometheus",
@@ -712,8 +715,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(up{job=~\"vk19-node|vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}) == bool 0) and (count(up{job=~\"vk19-node|vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}) == 2) and (max(up{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}) == 1)",
-          "legendFormat": "Связь с удалёнными экспортёрами",
+          "expr": "sum(up{job=~\"vk19-node|vk19-cadvisor|node-exporter|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"})",
+          "legendFormat": "Доступность экспортёров",
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
@@ -732,14 +735,19 @@
               "type": "value",
               "options": {
                 "0": {
-                  "text": "Отвечает хотя бы один",
-                  "color": "green",
+                  "text": "Оба недоступны",
+                  "color": "red",
                   "index": 0
                 },
                 "1": {
-                  "text": "Возможен обрыв туннеля",
+                  "text": "Доступен один из двух",
                   "color": "orange",
                   "index": 1
+                },
+                "2": {
+                  "text": "Оба доступны",
+                  "color": "green",
+                  "index": 2
                 }
               }
             }
@@ -750,7 +758,7 @@
         },
         "overrides": []
       },
-      "description": "Индикация появляется, когда известны обе цели экспортёров и доступен прямой HTTPS-опрос Laravel.",
+      "description": "Число успешных опросов Node Exporter и cAdvisor на последнем замере.",
       "options": {
         "reduceOptions": {
           "calcs": [
@@ -784,7 +792,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(node_disk_read_bytes_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
+          "expr": "rate(node_disk_read_bytes_total{job=~\"vk19-node|node-exporter\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
           "legendFormat": "Чтение · {{device}} · {{instance}}",
           "instant": false,
           "range": true,
@@ -796,7 +804,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(node_disk_written_bytes_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
+          "expr": "rate(node_disk_written_bytes_total{job=~\"vk19-node|node-exporter\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
           "legendFormat": "Запись · {{device}} · {{instance}}",
           "instant": false,
           "range": true,
@@ -843,7 +851,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(node_network_receive_bytes_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "expr": "rate(node_network_receive_bytes_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
           "legendFormat": "Приём · {{device}}",
           "datasource": {
             "type": "prometheus",
@@ -855,7 +863,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(node_network_transmit_bytes_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "expr": "rate(node_network_transmit_bytes_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
           "legendFormat": "Передача · {{device}}",
           "datasource": {
             "type": "prometheus",
@@ -898,7 +906,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(node_network_receive_errs_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "expr": "rate(node_network_receive_errs_total{job=~\"vk19-node|node-exporter\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
           "legendFormat": "Приём · {{device}} · {{instance}}",
           "instant": false,
           "range": true,
@@ -910,7 +918,7 @@
         },
         {
           "refId": "B",
-          "expr": "rate(node_network_transmit_errs_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "expr": "rate(node_network_transmit_errs_total{job=~\"vk19-node|node-exporter\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
           "legendFormat": "Передача · {{device}} · {{instance}}",
           "instant": false,
           "range": true,
@@ -1796,7 +1804,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
           "legendFormat": "CPU в ядрах",
           "datasource": {
             "type": "prometheus",
@@ -1808,7 +1816,7 @@
         },
         {
           "refId": "B",
-          "expr": "max by (name) (container_memory_working_set_bytes{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
+          "expr": "max by (name) (container_memory_working_set_bytes{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
           "legendFormat": "Рабочий набор памяти, МиБ",
           "datasource": {
             "type": "prometheus",
@@ -1820,7 +1828,7 @@
         },
         {
           "refId": "C",
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
           "legendFormat": "Приём, Б/с",
           "datasource": {
             "type": "prometheus",
@@ -1832,7 +1840,7 @@
         },
         {
           "refId": "D",
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
           "legendFormat": "Передача, Б/с",
           "datasource": {
             "type": "prometheus",
@@ -1897,7 +1905,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
           "legendFormat": "{{name}}",
           "datasource": {
             "type": "prometheus",
@@ -1933,7 +1941,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max by (name) (container_memory_working_set_bytes{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
+          "expr": "max by (name) (container_memory_working_set_bytes{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
           "legendFormat": "{{name}}",
           "datasource": {
             "type": "prometheus",
@@ -1969,7 +1977,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
           "legendFormat": "{{name}}",
           "datasource": {
             "type": "prometheus",
@@ -2005,7 +2013,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
           "legendFormat": "{{name}}",
           "datasource": {
             "type": "prometheus",
@@ -2041,7 +2049,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
+          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
           "legendFormat": "Чтение · {{name}}",
           "datasource": {
             "type": "prometheus",
@@ -2053,7 +2061,7 @@
         },
         {
           "refId": "B",
-          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
+          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
           "legendFormat": "Запись · {{name}}",
           "datasource": {
             "type": "prometheus",
@@ -2868,7 +2876,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.state\", stage=\"context.stage\", result=\"context.result\", publication_id=\"context.publication_id\", channel=\"context.channel\", scenario=\"context.scenario\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\", selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, filter_task_id=`{{urlquery (default \"\" .task_id)}}` | ((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_offer_id=\"${offer_id:percentencode}\" and offer_id!=\"\") or (filter_publication_id=\"${publication_id:percentencode}\" and publication_id!=\"\") or (filter_task_id=\"${task_id:percentencode}\" and task_id!=\"\")) | (event!=\"publication.created\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | (event!=\"publication.task\" or ((kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") and (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\"))) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"result\":{{printf \"%q\" (default \"\" .result)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.state\", stage=\"context.stage\", result=\"context.result\", publication_id=\"context.publication_id\", channel=\"context.channel\", scenario=\"context.scenario\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\", selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, filter_task_id=`{{urlquery (default \"\" .task_id)}}`, selection_ids=\"${request_id:percentencode}${offer_id:percentencode}${publication_id:percentencode}${task_id:percentencode}\" | (selection_ids=\"\" or (((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_offer_id=\"${offer_id:percentencode}\" and offer_id!=\"\") or (filter_publication_id=\"${publication_id:percentencode}\" and publication_id!=\"\") or (filter_task_id=\"${task_id:percentencode}\" and task_id!=\"\")))) | (event!=\"publication.created\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | (event!=\"publication.task\" or ((kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") and (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\"))) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"result\":{{printf \"%q\" (default \"\" .result)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
           "queryType": "range",
           "maxLines": 200,
           "direction": "backward",
@@ -3188,7 +3196,7 @@
           }
         ]
       },
-      "description": "Выберите ID в таблицах или задайте его фильтром. События повторного запуска можно найти по ID задачи или публикации.",
+      "description": "Без фильтра показаны последние события за период (до 200). Выберите ID в таблицах или задайте его фильтром. События повторного запуска можно найти по ID задачи или публикации.",
       "options": {
         "showHeader": true,
         "sortBy": [
@@ -3260,7 +3268,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.status\", stage=\"context.stage\", result=\"context.result\" | event=\"webhook.offer\" | __error__=\"\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_code=`{{urlquery (default \"\" .code)}}` | ((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_code=\"${code:percentencode}\" and code!=\"\")) | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"position\":{{printf \"%q\" (default \"\" .position)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"category\":{{printf \"%q\" (default \"\" .category)}},\"city\":{{printf \"%q\" (default \"\" .city)}},\"price\":{{printf \"%q\" (default \"\" .price)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"stage\":{{printf \"%q\" (default \"\" .stage)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.status\", stage=\"context.stage\", result=\"context.result\" | event=\"webhook.offer\" | __error__=\"\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_code=`{{urlquery (default \"\" .code)}}`, selection_ids=\"${request_id:percentencode}${code:percentencode}\" | (selection_ids=\"\" or (((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_code=\"${code:percentencode}\" and code!=\"\")))) | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"position\":{{printf \"%q\" (default \"\" .position)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"category\":{{printf \"%q\" (default \"\" .category)}},\"city\":{{printf \"%q\" (default \"\" .city)}},\"price\":{{printf \"%q\" (default \"\" .price)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"stage\":{{printf \"%q\" (default \"\" .stage)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
           "queryType": "range",
           "maxLines": 200,
           "direction": "backward",
@@ -3407,7 +3415,7 @@
           }
         ]
       },
-      "description": "Укажите точный код объекта или откройте запрос из списка.",
+      "description": "Без фильтра показаны последние события за период (до 200). Укажите точный код объекта или откройте запрос из списка.",
       "options": {
         "showHeader": true,
         "sortBy": [
@@ -3477,7 +3485,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", offer_id=\"context.offer_id\", publication_id=\"context.publication_id\", channel=\"context.channel\", state=\"context.state\", scenario=\"context.scenario\", result=\"context.result\" | event=~\"publication[.]created|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\" | label_format filter_offer_id=`{{urlquery (default \"\" .offer_id)}}` | filter_offer_id=\"${offer_id:percentencode}\" | offer_id!=\"\" | (event=\"offer.skipped\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"scenario\":{{printf \"%q\" (default \"\" .scenario)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", offer_id=\"context.offer_id\", publication_id=\"context.publication_id\", channel=\"context.channel\", state=\"context.state\", scenario=\"context.scenario\", result=\"context.result\" | event=~\"publication[.]created|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\" | label_format filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, selection_ids=\"${offer_id:percentencode}\" | (selection_ids=\"\" or (filter_offer_id=\"${offer_id:percentencode}\")) | offer_id!=\"\" | (event=\"offer.skipped\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"scenario\":{{printf \"%q\" (default \"\" .scenario)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
           "queryType": "range",
           "maxLines": 200,
           "direction": "backward",
@@ -3757,7 +3765,8 @@
         "y": 138,
         "w": 24,
         "h": 8
-      }
+      },
+      "description": "Без фильтра показаны последние события за период (до 200). Выберите ID для детализации."
     },
     {
       "id": 64,
@@ -3770,7 +3779,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", publication_id=\"context.publication_id\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_publication_id=`{{urlquery (default \"\" .publication_id)}}` | filter_publication_id=\"${publication_id:percentencode}\" | publication_id!=\"\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | line_format `{\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", publication_id=\"context.publication_id\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, selection_ids=\"${publication_id:percentencode}\" | (selection_ids=\"\" or (filter_publication_id=\"${publication_id:percentencode}\")) | publication_id!=\"\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | line_format `{\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
           "queryType": "range",
           "maxLines": 200,
           "direction": "backward",
@@ -3922,7 +3931,8 @@
         "y": 146,
         "w": 24,
         "h": 8
-      }
+      },
+      "description": "Без фильтра показаны последние события за период (до 200). Выберите ID для детализации."
     },
     {
       "id": 30,
@@ -4264,10 +4274,10 @@
           "uid": "prometheus"
         },
         "query": {
-          "query": "label_values(up{job=\"vk19-node\",environment=~\"${environment:regex}\"}, instance)",
+          "query": "label_values(up{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\"}, instance)",
           "refId": "node"
         },
-        "definition": "label_values(up{job=\"vk19-node\",environment=~\"${environment:regex}\"}, instance)",
+        "definition": "label_values(up{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\"}, instance)",
         "refresh": 2,
         "multi": true,
         "includeAll": true,

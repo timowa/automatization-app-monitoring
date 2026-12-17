@@ -1,0 +1,14 @@
+# Use on the VK19 host only, together with compose.yaml and compose.vk19.yaml.
+services:
+  prometheus:
+    volumes:
+      - ./prometheus/vk19/vps-targets:/etc/prometheus/targets:ro
+  grafana:
+    environment:
+      VK19_LOKI_URL: http://loki:3100
+    networks: [vk19-query]
+
+networks:
+  vk19-query:
+    external: true
+    name: vk19-monitoring_query

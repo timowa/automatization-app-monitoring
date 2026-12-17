@@ -2,6 +2,7 @@ name: Validate monitoring stack
 
 on:
   push:
+    branches-ignore: [deploy/vps]
   pull_request:
   workflow_dispatch:
 
@@ -52,11 +53,27 @@ jobs:
           chmod +x "$plugin"
           docker compose version
 
-      - name: Validate Compose and Prometheus
+      - name: Test Compose, Prometheus rules and dashboard queries
+        run: bash scripts/test.sh
+
+  deploy:
+    name: Promote tested master to VPS
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    needs: [configuration, secrets, image-advisories]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: vk19-production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Publish deployment revision for the VPS timer
         run: |
-          docker compose --env-file .env.example config --quiet
-          docker compose --env-file .env.example run --rm --no-deps --entrypoint /bin/promtool \
-            prometheus check config /etc/prometheus/prometheus.yml
+          test "$(git ls-remote origin refs/heads/master | cut -f1)" = "$GITHUB_SHA"
+          git push origin "$GITHUB_SHA:refs/heads/deploy/vps"
+          echo "Published $GITHUB_SHA for pickup by vk19-monitoring.timer. Check the VPS journal for rollout status." >> "$GITHUB_STEP_SUMMARY"
 
   secrets:
     runs-on: ubuntu-24.04

@@ -1,0 +1,2 @@
+- targets: ["node-exporter:9100"]
+  labels: {environment: production, host: vk19}

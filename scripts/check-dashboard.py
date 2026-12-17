@@ -20,18 +20,19 @@ def render(expr):
     return expr.replace("$__range", "6h")
 
 
-def execute(query, expr, loki):
+def execute(query, expr, loki_only):
     params = {"query": expr}
     if query["datasource"]["type"] == "loki":
         path = "query"
         if query["queryType"] == "range":
             path = "query_range"
             params.update(start=time.time_ns() - 21600 * 10**9, limit=5)
+        loki = "http://127.0.0.1:13100" if loki_only else "http://loki:3100"
         url = f"{loki}/loki/api/v1/{path}"
     else:
         url = "http://prometheus:9090/api/v1/query"
     cmd = ["curl", "-fsS", "--max-time", "15", url + "?" + urlencode(params)]
-    if not loki.startswith("http://127.0.0.1"):
+    if not loki_only:
         cmd = ["docker", "exec", "app-monitoring-grafana-1"] + cmd
     result = json.loads(subprocess.check_output(cmd))
     assert result["status"] == "success"
@@ -40,8 +41,9 @@ def execute(query, expr, loki):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--live", action="store_true")
-    parser.add_argument("--loki-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", action="store_true")
+    mode.add_argument("--loki-only", action="store_true")
     args = parser.parse_args()
     dashboard = json.loads(Path("grafana/dashboards/vk19.json").read_text(encoding="utf-8"))
     rules = []
@@ -60,9 +62,13 @@ def main():
             if not args.live and not (is_log and args.loki_only):
                 continue
             try:
-                rows = execute(query, expr, "http://127.0.0.1:13100" if args.loki_only else "http://loki:3100")
+                rows = execute(query, expr, args.loki_only)
                 print(label, len(rows), flush=True)
                 found |= bool(rows)
+                if panel["id"] == 27:
+                    assert panel["type"] == "table"
+                    assert all(r["metric"]["kind"] and r["metric"]["outcome"] in ("success", "failed")
+                               for r in rows)
                 if panel["id"] in (1, 46, 47, 48, 9):
                     assert len(rows) == (4 if panel["id"] == 9 else 1)
                     assert all(float(row["value"][1]) == 1 for row in rows)

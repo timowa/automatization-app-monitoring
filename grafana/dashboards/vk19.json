@@ -37,7 +37,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "100 * (1 - avg by (host) (rate(node_cpu_seconds_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode=\"idle\"}[5m])))",
+          "expr": "100 * (1 - sum by (host) (rate(node_cpu_seconds_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode=\"idle\"}[5m])) / sum by (host) (rate(node_cpu_seconds_total{job=~\"vk19-node|node-exporter\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode!~\"guest|guest_nice\"}[5m])))",
           "legendFormat": "CPU сервера",
           "datasource": {
             "type": "prometheus",
@@ -62,14 +62,15 @@
           ]
         },
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       },
       "gridPos": {
         "x": 0,
         "y": 1,
         "w": 4,
         "h": 4
-      }
+      },
+      "description": "Доля времени вне режима idle по всем ядрам за последние пять минут."
     },
     {
       "id": 41,
@@ -107,7 +108,7 @@
           ]
         },
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       },
       "gridPos": {
         "x": 4,
@@ -152,7 +153,7 @@
           ]
         },
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       },
       "gridPos": {
         "x": 8,
@@ -197,7 +198,7 @@
           ]
         },
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       },
       "gridPos": {
         "x": 12,
@@ -1659,7 +1660,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "График лимита появляется, если у контейнера задана соответствующая квота cgroup."
     },
     {
       "id": 15,
@@ -1724,7 +1726,8 @@
         "tooltip": {
           "mode": "multi"
         }
-      }
+      },
+      "description": "График лимита появляется, если у контейнера задана соответствующая квота cgroup."
     },
     {
       "id": 16,
@@ -2549,7 +2552,7 @@
     {
       "id": 27,
       "title": "Завершения задач по типу и статусу",
-      "type": "stat",
+      "type": "table",
       "datasource": {
         "type": "loki",
         "uid": "vk19-loki"
@@ -2557,18 +2560,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (kind) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" | outcome=\"success\" [$__range]))",
-          "legendFormat": "Успех · {{kind}}",
-          "datasource": {
-            "type": "loki",
-            "uid": "vk19-loki"
-          },
-          "queryType": "instant"
-        },
-        {
-          "refId": "B",
-          "expr": "sum by (kind) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" | outcome=\"failed\" [$__range]))",
-          "legendFormat": "Ошибка · {{kind}}",
+          "expr": "sum by (kind, outcome) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" [$__range]))",
           "datasource": {
             "type": "loki",
             "uid": "vk19-loki"
@@ -2578,27 +2570,147 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Тип задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk_upload_images": {
+                        "text": "VK · Загрузка фото"
+                      },
+                      "vk_post": {
+                        "text": "VK · Пост"
+                      },
+                      "vk_like": {
+                        "text": "VK · Отметка «Нравится»"
+                      },
+                      "vk_comment": {
+                        "text": "VK · Комментарий"
+                      },
+                      "vk_story": {
+                        "text": "VK · История"
+                      },
+                      "vk_loop_story": {
+                        "text": "VK · Циклическая история"
+                      },
+                      "vk_end_loop_story": {
+                        "text": "VK · Остановка циклической истории"
+                      },
+                      "vk_repost": {
+                        "text": "VK · Репост"
+                      },
+                      "vk_create_product": {
+                        "text": "VK · Создание товара"
+                      },
+                      "vk_edit_product": {
+                        "text": "VK · Редактирование товара"
+                      },
+                      "vk_archive_product": {
+                        "text": "VK · Архивация товара"
+                      },
+                      "ok_post": {
+                        "text": "ОК · Пост"
+                      },
+                      "ok_moment": {
+                        "text": "ОК · Момент"
+                      },
+                      "ok_repost": {
+                        "text": "ОК · Репост"
+                      },
+                      "ok_product": {
+                        "text": "ОК · Товар"
+                      },
+                      "ok_close_product": {
+                        "text": "ОК · Закрытие товара"
+                      },
+                      "channel_action": {
+                        "text": "Действие канала"
+                      },
+                      "other": {
+                        "text": "Другой тип"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Статус"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "success": {
+                        "text": "Успех",
+                        "color": "green"
+                      },
+                      "failed": {
+                        "text": "Ошибка",
+                        "color": "red"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
       },
       "description": "Подсчитываются события за выбранный период. Повторные попытки учитываются отдельно.",
       "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "graphMode": "none",
-        "textMode": "value_and_name"
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Завершений",
+            "desc": true
+          }
+        ]
       },
       "gridPos": {
         "x": 0,
         "y": 101,
         "w": 16,
-        "h": 5
-      }
+        "h": 10
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "kind": "Тип задачи",
+              "outcome": "Статус",
+              "Value": "Завершений",
+              "Value #A": "Завершений"
+            }
+          }
+        }
+      ]
     },
     {
       "id": 66,
@@ -2634,13 +2746,13 @@
           ]
         },
         "graphMode": "none",
-        "textMode": "value_and_name"
+        "textMode": "value"
       },
       "gridPos": {
         "x": 16,
         "y": 101,
         "w": 8,
-        "h": 5
+        "h": 10
       }
     },
     {
@@ -2649,7 +2761,7 @@
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 106,
+        "y": 111,
         "w": 24,
         "h": 1
       },
@@ -2711,7 +2823,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 107,
+        "y": 112,
         "w": 8,
         "h": 4
       }
@@ -2751,7 +2863,32 @@
           "unit": "ms",
           "noValue": "Нет данных"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Медиана"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "p95"
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "reduceOptions": {
@@ -2764,7 +2901,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 107,
+        "y": 112,
         "w": 16,
         "h": 4
       }
@@ -2793,7 +2930,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -2860,7 +2997,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 111,
+        "y": 116,
         "w": 24,
         "h": 9
       }
@@ -2889,7 +3026,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -3252,7 +3389,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 120,
+        "y": 125,
         "w": 24,
         "h": 9
       }
@@ -3281,7 +3418,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -3469,7 +3606,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 129,
+        "y": 134,
         "w": 24,
         "h": 9
       }
@@ -3498,7 +3635,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -3762,7 +3899,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 138,
+        "y": 143,
         "w": 24,
         "h": 8
       },
@@ -3792,7 +3929,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "noValue": "Нет данных"
+          "noValue": "—"
         },
         "overrides": [
           {
@@ -3928,7 +4065,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 146,
+        "y": 151,
         "w": 24,
         "h": 8
       },
@@ -3940,7 +4077,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 154,
+        "y": 159,
         "w": 8,
         "h": 5
       },
@@ -3990,7 +4127,7 @@
       "type": "stat",
       "gridPos": {
         "x": 8,
-        "y": 154,
+        "y": 159,
         "w": 8,
         "h": 5
       },
@@ -4063,7 +4200,7 @@
       "type": "stat",
       "gridPos": {
         "x": 16,
-        "y": 154,
+        "y": 159,
         "w": 8,
         "h": 5
       },
@@ -4123,7 +4260,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 159,
+        "y": 164,
         "w": 8,
         "h": 6
       },
@@ -4176,7 +4313,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 8,
-        "y": 159,
+        "y": 164,
         "w": 16,
         "h": 6
       },

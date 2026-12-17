@@ -22,6 +22,11 @@ fi
 timeout 90 git fetch --no-tags "$repo" refs/heads/master
 [[ $(git rev-parse FETCH_HEAD) == "$master" ]] || exit 0
 git merge-base --is-ancestor HEAD "$master"
+# Grafana polls the mounted dashboard directory every 30 seconds.
+restart=1
+if git diff --quiet "$previous" "$master" -- . ':!grafana/dashboards' ':!scripts' ':!deploy' ':!.github' ':!*.md'; then
+    restart=0
+fi
 test -s runtime/vk19-scrape.yml
 test -s secrets/vk19_metrics_token
 test -s secrets/grafana_admin_password
@@ -51,11 +56,15 @@ git switch --detach "$master"
 trap rollback ERR TERM INT
 "${vps[@]}" config -q
 bash scripts/test.sh
-started=1
-apply_stack "${vps[@]}"
+if (( restart )); then
+    started=1
+    apply_stack "${vps[@]}"
+    # Allow for cAdvisor housekeeping and two 30-second scrapes for rate().
+    sleep 100
+else
+    sleep 35
+fi
 docker exec app-monitoring-grafana-1 curl -fsS --max-time 8 http://loki:3100/ready
-# Rate queries need at least two fresh samples, with 30 s scrape intervals.
-sleep 70
 python3 scripts/check-dashboard.py --live
 git update-ref refs/heads/master "$master" "$previous"
 git switch master

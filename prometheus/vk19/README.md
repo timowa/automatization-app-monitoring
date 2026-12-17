@@ -1,0 +1,150 @@
+# vk19 · локальный сбор метрик продакшена
+
+[Дашборд Grafana](http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19) показывает
+доступность GET /metriks, ресурсы Linux в области видимости PHP, очередь,
+состояния публикаций и агрегаты вебхуков. Источник Grafana использует
+`http://prometheus:9090` в сети Compose. Интервал опроса 30 секунд.
+Остановка Docker, выключение компьютера и потеря связи оставляют разрывы в истории.
+
+## Включение
+
+1. Получите у владельца подтверждённое имя рабочего HTTPS-хоста и выделенный
+   `METRICS_TOKEN`. Владелец включает маршрут и запись счётчиков при развёртывании
+   Laravel, обновляет кеши конфигурации и маршрутов и перезапускает процессы FPM
+   и очереди. Без токена маршрут отвечает 404.
+2. Из корня репозитория выполните `mkdir -p runtime` и скопируйте
+   `prometheus/vk19/scrape.example.yml` в `runtime/vk19-scrape.yml`.
+   Замените `vk19.example.invalid:443` на подтверждённый хост с портом.
+   Оставьте одну цель на общую базу и файл счётчиков.
+3. Сохраните значение токена без префикса Bearer в
+   `secrets/vk19_metrics_token` через редактор или менеджер секретов.
+   Каталог `secrets/` и `runtime/` исключены из Git. Ограничьте доступ
+   к каталогу `secrets/` на компьютере и проверьте, что файл читается
+   непривилегированным пользователем Prometheus внутри контейнера. Compose
+   монтирует файл только в Prometheus, с исходными правами файла.
+4. Проверьте DNS, VPN и сертификат HTTPS со стороны Docker. При включённом
+   маршруте ожидается 401 на GET /metriks без заголовка Authorization.
+   При ошибке TLS исправьте доверенную цепочку или доступ к домену.
+   Проверка сертификата включена, перенаправления выключены.
+5. Проверьте настройки и пересоздайте Prometheus с тем же томом.
+
+   ```sh
+   docker compose -f compose.yaml -f compose.vk19.yaml config --quiet
+   docker compose -f compose.yaml -f compose.vk19.yaml run --rm --no-deps \
+     --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+   docker compose -f compose.yaml -f compose.vk19.yaml up -d --no-deps prometheus
+   ```
+
+6. Из контейнера проверьте цель `vk19` в API Prometheus
+   (`GET http://127.0.0.1:9090/api/v1/targets`). Убедитесь, что после передачи
+   Bearer Prometheus успешно разбирает ответ и `up{job="vk19"}` равен 1
+   два опроса подряд. Проверьте четыре серии
+   `vk19_collector_up{job="vk19",collector=~"server|queue|tasks|webhooks"}`
+   со значением 1. При наличии защищённого средства для получения ответа
+   передайте тело по stdin в `docker compose exec -T prometheus promtool check metrics`.
+   Следите за `scrape_duration_seconds{job="vk19"}`. Если запрос к агрегатам дорогой,
+   увеличьте интервал опроса и пересмотрите правило на два последовательных замера.
+7. Откройте дашборд и проверьте фильтр экземпляра Laravel. Пустая очередь
+   показывает нулевой возраст. Пропущенный сбор показывает отсутствие данных.
+   Счётчики вебхуков ведутся с момента создания файла Laravel. Для выбранного
+   периода Prometheus оценивает прирост, включая поправку на сбросы.
+
+## Правила и проверки
+
+Пороговые значения и длительность задаются в [rules.yml](rules.yml).
+Правила загружаются при подключении дополнительного Compose-файла.
+Недоступность учитывает исчезновение единственной цели. При мониторинге
+нескольких независимых баз понадобится явное сопоставление ожидаемых целей.
+Правила исполняет локальный Prometheus. Доставка уведомлений не настроена.
+
+```sh
+docker compose config --quiet
+docker compose run --rm --no-deps --entrypoint /bin/promtool \
+  prometheus check config /etc/prometheus/prometheus.yml
+docker compose run --rm --no-deps --entrypoint /bin/promtool \
+  -v "$PWD/prometheus/vk19:/vk19:ro" prometheus check rules /vk19/rules.yml
+docker run --rm --network none --read-only --tmpfs /tmp \
+  -v "$PWD/prometheus/vk19:/vk19:ro" --entrypoint /bin/promtool \
+  "$(docker compose config --format json | python3 -c 'import json,sys; print(json.load(sys.stdin)["services"]["prometheus"]["image"])')" \
+  test rules /vk19/rules.test.yml
+```
+
+## Метрики сервера и журнал через SSH
+
+Сервис `vk19-tunnel` использует выделенный ключ Ed25519 для `sftpuser@24it.biz`.
+В локальном `.env` задайте `VK19_SSH_USER=sftpuser` (порт по умолчанию 22).
+Ключ хранится в `secrets/vk19_ssh_key` с правами 0600. Не передавайте его в Git или GitHub Actions.
+На сервере разрешены только запросы чтения к фиксированным источникам. Для каждого
+HTTP-соединения tcpsvd запускает команду `node`, `cadvisor` или `loki` через общее
+SSH-соединение. Ключ не допускает обычные перенаправления -L, оболочку или SFTP.
+
+Для установки или отзыва ключа в репозитории приложения выберите
+GitHub Actions → VK19 monitoring → Run workflow → master → `grant` или `revoke`.
+Поле `collector_public_key` принимает второе поле публичного ключа
+(`awk '{print $2}' secrets/vk19_ssh_key.pub`). Перед заменой остановите туннель,
+чтобы закрыть действующее соединение. После отзыва старого ключа и установки нового
+пересоздайте только сервис `vk19-tunnel` с теми же тремя файлами Compose.
+
+В `secrets/vk19_known_hosts` поместите одну доверенную запись с открытым
+ключом хоста в форме `24it.biz ssh-ed25519 …`. Для нестандартного порта
+используется тот же псевдоним ключа хоста. Проверьте отпечаток команды
+`ssh-keygen -lf secrets/vk19_known_hosts` по независимому доверенному
+источнику. Ожидается
+`SHA256:Qe9k9SnB0fU/AX/lBGOzjxVyU5ZU4UQUYXUHApYW1U4`. Сервис проверяет этот
+отпечаток перед подключением. Каталог `secrets/` исключён из Git.
+
+В корне проекта выполните:
+
+```sh
+vk19_compose() {
+  docker compose -f compose.yaml -f compose.vk19.yaml -f compose.vk19-remote.yaml "$@"
+}
+vk19_compose config --quiet
+vk19_compose run --rm --no-deps --entrypoint /bin/promtool   prometheus check config /etc/prometheus/prometheus.yml
+vk19_compose up -d --no-deps --build vk19-tunnel prometheus grafana
+```
+
+Дождитесь двух опросов с интервалом 30 секунд. Проверьте `health` и
+`lastScrape` для `vk19`, `vk19-node`, `vk19-cadvisor` и `vk19-tunnel`.
+
+```sh
+vk19_compose exec -T prometheus wget -qO- http://127.0.0.1:9090/api/v1/targets
+vk19_compose exec -T grafana curl -fsS --max-time 8 http://vk19-tunnel:13100/ready
+vk19_compose restart vk19-tunnel
+```
+
+После перезапуска проверьте готовность Loki и следующие опросы экспортёров.
+Для проверки доставки откройте [Explore](http://127.0.0.1:3000/explore),
+выберите источник «Журнал vk19» и интервал в пределах последних семи суток.
+
+```logql
+{job="vk19-monitoring",environment="production",host="vk19"} | json | event_name="monitoring.probe" | __error__=""
+```
+
+В [дашборде vk19](http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19)
+нажмите ID запроса в списке, затем переходите по ID объекта, публикации и задачи.
+Для повторного запуска используйте ID публикации или задачи. Поиск по коду
+принимает точное значение. В таблицах журнала до 200 записей за запрос.
+Изменение статуса текущей задачи проверяйте по метрике Laravel. Loki хранит
+журнал семь суток на сервере. Когда локальный Prometheus выключен, в истории
+метрик остаются пропуски.
+
+Grafana доступна с loopback компьютера после входа. Учетные записи Grafana
+с доступом к организации могут запрашивать её источники данных. Доступ к
+этой организации предоставляйте только пользователям с доступом к журналу
+продакшена.
+
+## Откат расширения
+
+Остановите только туннель и пересоздайте Prometheus и Grafana с исходным
+Compose-файлом для vk19. HTTPS-цель, правила и тома продолжат использоваться.
+
+```sh
+vk19_compose stop vk19-tunnel
+docker compose -f compose.yaml -f compose.vk19.yaml up -d --no-deps grafana prometheus
+```
+
+Для отката интерфейса восстановите предыдущую версию
+`grafana/dashboards/vk19.json`, уберите
+`grafana/provisioning/datasources/vk19-loki.yaml` и перезапустите Grafana,
+чтобы provisioning удалил источник Loki.

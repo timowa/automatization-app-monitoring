@@ -1,0 +1,14 @@
+scrape_configs:
+  - job_name: vk19
+    metrics_path: /metriks
+    scheme: https
+    scrape_interval: 30s
+    scrape_timeout: 8s
+    follow_redirects: false
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/vk19_metrics_token
+    static_configs:
+      - targets: ["vk19.example.invalid:443"]
+        labels:
+          environment: production

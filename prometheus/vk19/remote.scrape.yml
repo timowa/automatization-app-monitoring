@@ -1,0 +1,22 @@
+scrape_configs:
+  - job_name: vk19-node
+    scrape_interval: 30s
+    scrape_timeout: 8s
+    static_configs:
+      - targets: ["vk19-tunnel:19100"]
+        labels: {environment: production, host: vk19}
+
+  - job_name: vk19-cadvisor
+    scrape_interval: 30s
+    scrape_timeout: 8s
+    static_configs:
+      - targets: ["vk19-tunnel:18080"]
+        labels: {environment: production, host: vk19}
+
+  - job_name: vk19-tunnel
+    scrape_interval: 30s
+    scrape_timeout: 8s
+    metrics_path: /cgi-bin/metrics
+    static_configs:
+      - targets: ["vk19-tunnel:19101"]
+        labels: {environment: production, host: vk19}

@@ -1,0 +1,15 @@
+apiVersion: 1
+
+prune: true
+
+datasources:
+  - name: Журнал vk19
+    type: loki
+    uid: vk19-loki
+    access: proxy
+    url: http://vk19-tunnel:13100
+    isDefault: false
+    editable: false
+    jsonData:
+      maxLines: 200
+      timeout: 15

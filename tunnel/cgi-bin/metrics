@@ -1,0 +1,13 @@
+#!/bin/sh
+printf 'Content-Type: text/plain; version=0.0.4\r\n\r\n'
+
+if ssh -F /dev/null -S /tmp/vk19-control -O check 24it.biz >/dev/null 2>&1; then
+  printf 'vk19_ssh_connected 1\n'
+  if wget -q -T 3 -O /dev/null http://127.0.0.1:13100/ready; then
+    printf 'vk19_loki_ready 1\n'
+  else
+    printf 'vk19_loki_ready 0\n'
+  fi
+else
+  printf 'vk19_ssh_connected 0\n'
+fi

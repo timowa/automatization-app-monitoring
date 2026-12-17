@@ -1,0 +1,4591 @@
+{
+  "uid": "vk19",
+  "title": "Автопубликации · vk19",
+  "schemaVersion": 39,
+  "tags": [
+    "vk19",
+    "laravel"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 100,
+      "title": "Сервер vk19 · продакшен",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 40,
+      "title": "CPU сервера",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - avg by (host) (rate(node_cpu_seconds_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mode=\"idle\"}[5m])))",
+          "legendFormat": "CPU сервера",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 41,
+      "title": "Доступная память сервера",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_memory_MemAvailable_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "Доступная память сервера",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 42,
+      "title": "Заполнение корневого диска",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - node_filesystem_avail_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"} / node_filesystem_size_bytes{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",mountpoint=\"/\"})",
+          "legendFormat": "Заполнение корневого диска",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 43,
+      "title": "Время работы сервера",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "time() - node_boot_time_seconds{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "Время работы сервера",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dtdurations",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Старейшее готовое · Laravel",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_queue_oldest_ready_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "title": "Возможно зависли · Laravel",
+      "type": "stat",
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "description": "Задачи в работе без обновления дольше порога Laravel.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (instance) (vk19_stuck_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"})",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 44,
+      "title": "Нагрузка сервера за 1, 5 и 15 минут",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "node_load1{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "1 мин",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "node_load5{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "5 мин",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        },
+        {
+          "refId": "C",
+          "expr": "node_load15{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "15 мин",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 4
+      }
+    },
+    {
+      "id": 1,
+      "title": "Доступность Laravel",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      },
+      "description": "Источник — HTTPS GET /metriks из Prometheus.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Недоступен",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Доступен",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 45,
+      "title": "SSH-туннель",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(vk19_ssh_connected{environment=~\"${environment:regex}\",host=\"vk19\"} and on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 1)) or on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 0)",
+          "legendFormat": "SSH-туннель",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Недоступен",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Подключён",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "description": "Состояние локального SSH-сеанса. Недоступность процесса также может означать, что расширение не запущено.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "id": 46,
+      "title": "Node Exporter",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\"}",
+          "legendFormat": "Node Exporter",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Недоступен",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Доступен",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "id": 47,
+      "title": "cAdvisor",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}",
+          "legendFormat": "cAdvisor",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Недоступен",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Доступен",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 21,
+        "y": 5,
+        "w": 3,
+        "h": 4
+      }
+    },
+    {
+      "id": 48,
+      "title": "Готовность Loki",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(vk19_loki_ready{environment=~\"${environment:regex}\",host=\"vk19\"} and on(host) (up{job=\"vk19-tunnel\",environment=~\"${environment:regex}\",host=\"vk19\"} == 1))",
+          "legendFormat": "Готовность Loki",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Не готов",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Готов",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "description": "Проверка /ready через SSH. При недоступном туннеле состояние Loki неизвестно.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 19,
+      "title": "Связь с удалёнными экспортёрами",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(up{job=~\"vk19-node|vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}) == bool 0) and (count(up{job=~\"vk19-node|vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\"}) == 2) and (max(up{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}) == 1)",
+          "legendFormat": "Связь с удалёнными экспортёрами",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Отвечает хотя бы один",
+                  "color": "green",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Возможен обрыв туннеля",
+                  "color": "orange",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "description": "Индикация появляется, когда известны обе цели экспортёров и доступен прямой HTTPS-опрос Laravel.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 9,
+        "w": 18,
+        "h": 4
+      }
+    },
+    {
+      "id": 17,
+      "title": "Дисковые операции · сервер vk19",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_disk_read_bytes_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
+          "legendFormat": "Чтение · {{device}} · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_disk_written_bytes_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\"}[5m])",
+          "legendFormat": "Запись · {{device}} · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 49,
+      "title": "Сетевой трафик сервера",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_bytes_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "legendFormat": "Приём · {{device}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_bytes_total{job=\"vk19-node\",environment=~\"${environment:regex}\",host=\"vk19\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "legendFormat": "Передача · {{device}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "description": "Фильтр по распространённым именам физических интерфейсов Linux. Уточните имена интерфейсов после первого опроса.",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 18,
+      "title": "Сетевые ошибки · сервер vk19",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(node_network_receive_errs_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "legendFormat": "Приём · {{device}} · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "rate(node_network_transmit_errs_total{job=\"vk19-node\",host=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${node:regex}\",device=~\"(en[a-zA-Z0-9_.-]+|eth[0-9]+|wl[a-zA-Z0-9_.-]+|em[0-9]+|p[0-9]+p[0-9]+)\"}[5m])",
+          "legendFormat": "Передача · {{device}} · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Доступность и время опроса",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 6
+      },
+      "description": "Разрывы означают отсутствие точек в локальном Prometheus.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "up{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Доступность · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "scrape_duration_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Опрос · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^Опрос"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Состояние сборщиков Laravel",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 12,
+        "h": 5
+      },
+      "description": "server — Linux, queue — очередь, tasks — публикации, webhooks — вебхуки.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_collector_up{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{collector}} · {{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Сбой",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "Работает",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 10,
+      "title": "Ядра и время работы · Linux из PHP",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 26,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_system_cpu_cores{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Ядра · {{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_system_uptime_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Время работы · {{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dtdurations"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 2,
+      "title": "CPU · Linux из PHP",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - sum by (instance) (rate(vk19_system_cpu_ticks_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",mode=\"idle\"}[5m])) / sum by (instance) (rate(vk19_system_cpu_ticks_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])))",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Доступная память · Linux из PHP",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_system_memory_available_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Свободно · Laravel storage",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_storage_free_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Нагрузка Linux из PHP",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_system_load1{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "1 мин · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_system_load5{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "5 мин · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "vk19_system_load15{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "15 мин · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "CPU и доступные ресурсы · Linux из PHP",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 35,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - sum by (instance) (rate(vk19_system_cpu_ticks_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",mode=\"idle\"}[5m])) / sum by (instance) (rate(vk19_system_cpu_ticks_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])))",
+          "legendFormat": "CPU · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "100 * vk19_system_memory_available_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"} / vk19_system_memory_size_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Память · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "100 * vk19_storage_free_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"} / vk19_storage_size_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Storage · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Swap · Linux из PHP",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 12,
+        "h": 6
+      },
+      "description": "Если swap отключён, ряд отсутствует.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * (1 - vk19_system_swap_free_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"} / (vk19_system_swap_size_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"} > 0))",
+          "legendFormat": "Занято · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 13,
+      "title": "Сеть приложения",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 41,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(vk19_network_receive_bytes_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])",
+          "legendFormat": "Входящий · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "rate(vk19_network_transmit_bytes_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])",
+          "legendFormat": "Исходящий · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "title": "Память PHP-FPM · cgroup v2",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 47,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_cgroup_memory_usage_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Занято · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_cgroup_memory_limit_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Лимит · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 15,
+      "title": "CPU PHP-FPM · cgroup v2",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 47,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(vk19_cgroup_cpu_usage_seconds_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])",
+          "legendFormat": "Использовано ядер · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_cgroup_cpu_limit_cores{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Лимит ядер · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 16,
+      "title": "Ограничение CPU PHP-FPM · cgroup v2",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 47,
+        "w": 8,
+        "h": 6
+      },
+      "description": "Секунды ограничения в секунду.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "rate(vk19_cgroup_cpu_throttled_seconds_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m])",
+          "legendFormat": "Время ограничения · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 103,
+      "title": "Контейнеры vk19",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "id": 50,
+      "title": "Ресурсы контейнеров сейчас",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
+          "legendFormat": "CPU в ядрах",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "expr": "max by (name) (container_memory_working_set_bytes{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
+          "legendFormat": "Рабочий набор памяти, МиБ",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "legendFormat": "Приём, Б/с",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "legendFormat": "Передача, Б/с",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "description": "Отсутствие ряда означает отсутствие метрики. Доступность cAdvisor показана в блоке сервера.",
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "name",
+            "mode": "outerTabular"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "Time 1": true,
+              "Time 2": true,
+              "Time 3": true,
+              "Time 4": true
+            },
+            "renameByName": {
+              "name": "Контейнер",
+              "Value #A": "CPU в ядрах",
+              "Value #B": "Рабочий набор памяти, МиБ",
+              "Value #C": "Приём, Б/с",
+              "Value #D": "Передача, Б/с"
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 54,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 51,
+      "title": "CPU в ядрах",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu=\"total\"}[5m])) or on(name) sum by (name) (rate(container_cpu_usage_seconds_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",cpu!=\"total\"}[5m]))",
+          "legendFormat": "{{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 61,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 52,
+      "title": "Рабочий набор памяти, МиБ",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (name) (container_memory_working_set_bytes{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}) / 1048576",
+          "legendFormat": "{{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 61,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 53,
+      "title": "Приём, Б/с",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (name) (rate(container_network_receive_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "legendFormat": "{{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 68,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 54,
+      "title": "Передача, Б/с",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\",interface!=\"lo\"}[5m]))",
+          "legendFormat": "{{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 68,
+        "w": 12,
+        "h": 7
+      }
+    },
+    {
+      "id": 55,
+      "title": "Дисковый ввод-вывод контейнеров",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (name) (rate(container_fs_reads_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
+          "legendFormat": "Чтение · {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (name) (rate(container_fs_writes_bytes_total{job=\"vk19-cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=~\"vk19-(app|nginx|mysql|queue|scheduler)\",name=~\"${container:regex}\"}[5m]))",
+          "legendFormat": "Запись · {{name}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "description": "Ряды появятся при наличии дисковых счётчиков в cAdvisor.",
+      "gridPos": {
+        "x": 0,
+        "y": 75,
+        "w": 24,
+        "h": 7
+      }
+    },
+    {
+      "id": 101,
+      "title": "Очередь и публикации",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 82,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 21,
+      "title": "Задания очереди Laravel",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 12,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_queue_jobs{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",state=\"ready\"}",
+          "legendFormat": "Готовые · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_queue_jobs{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",state=\"delayed\"}",
+          "legendFormat": "Отложенные · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "vk19_queue_jobs{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",state=\"reserved\"}",
+          "legendFormat": "Зарезервированные · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "title": "Просроченные резервы и сбои Laravel",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 83,
+        "w": 12,
+        "h": 6
+      },
+      "description": "Сбои показывают текущее число сохранённых записей failed_jobs.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_queue_expired_reservations{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Просроченные резервы · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_queue_failed_jobs{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Сохранённые сбои · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 23,
+      "title": "Текущие состояния задач публикации",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 89,
+        "w": 12,
+        "h": 7
+      },
+      "description": "Снимок на конец выбранного периода. При выборе нескольких экземпляров значения суммируются.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (type,status) (vk19_publication_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\",status=~\"${status:regex}\"})",
+          "legendFormat": "",
+          "instant": true,
+          "range": false,
+          "format": "table",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "^(Тип задачи|type\\\\status)$"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk_upload_images": {
+                        "text": "VK · Загрузка фото"
+                      },
+                      "vk_post": {
+                        "text": "VK · Пост"
+                      },
+                      "vk_like": {
+                        "text": "VK · Отметка «Нравится»"
+                      },
+                      "vk_comment": {
+                        "text": "VK · Комментарий"
+                      },
+                      "vk_story": {
+                        "text": "VK · История"
+                      },
+                      "vk_loop_story": {
+                        "text": "VK · Циклическая история"
+                      },
+                      "vk_end_loop_story": {
+                        "text": "VK · Остановка циклической истории"
+                      },
+                      "vk_repost": {
+                        "text": "VK · Репост"
+                      },
+                      "vk_create_product": {
+                        "text": "VK · Создание товара"
+                      },
+                      "vk_edit_product": {
+                        "text": "VK · Редактирование товара"
+                      },
+                      "vk_archive_product": {
+                        "text": "VK · Архивация товара"
+                      },
+                      "ok_post": {
+                        "text": "ОК · Пост"
+                      },
+                      "ok_moment": {
+                        "text": "ОК · Момент"
+                      },
+                      "ok_repost": {
+                        "text": "ОК · Репост"
+                      },
+                      "ok_product": {
+                        "text": "ОК · Товар"
+                      },
+                      "ok_close_product": {
+                        "text": "ОК · Закрытие товара"
+                      },
+                      "channel_action": {
+                        "text": "Действие канала"
+                      },
+                      "other": {
+                        "text": "Другой тип"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "status",
+            "rowField": "type",
+            "valueField": "Value"
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "type\\status": "Тип задачи",
+              "waiting": "Ждёт зависимости",
+              "pending": "Готова к отправке",
+              "queued": "В очереди",
+              "processing": "Выполняется",
+              "success": "Успешно",
+              "failed": "С ошибкой",
+              "other": "Другое"
+            },
+            "indexByName": {
+              "type\\status": 0,
+              "waiting": 1,
+              "pending": 2,
+              "queued": 3,
+              "processing": 4,
+              "success": 5,
+              "failed": 6,
+              "other": 7
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Возможно зависли по типу",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 89,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_stuck_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"}",
+          "legendFormat": "{{type}} · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 25,
+      "title": "Возраст старейшего готового задания",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 96,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_queue_oldest_ready_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 26,
+      "title": "Порог зависания",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 96,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_task_stuck_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 27,
+      "title": "Завершения задач по типу и статусу",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (kind) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" | outcome=\"success\" [$__range]))",
+          "legendFormat": "Успех · {{kind}}",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (kind) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" | outcome=\"failed\" [$__range]))",
+          "legendFormat": "Ошибка · {{kind}}",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "description": "Подсчитываются события за выбранный период. Повторные попытки учитываются отдельно.",
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 101,
+        "w": 16,
+        "h": 5
+      }
+    },
+    {
+      "id": 66,
+      "title": "Доля успешных завершений",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * ((sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" | outcome=\"success\" [$__range]))) or (0 * sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" [$__range])))) / sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | outcome=~\"success|failed\" [$__range]))",
+          "legendFormat": "Доля успешных завершений",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 101,
+        "w": 8,
+        "h": 5
+      }
+    },
+    {
+      "id": 102,
+      "title": "Вебхуки и путь объекта",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 106,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 67,
+      "title": "Поступление событий",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" [$__range])) > bool 0) or (0 * sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\" | event=\"monitoring.probe\" | __error__=\"\" [$__range])))",
+          "legendFormat": "Поступление событий",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "Ожидаем новые запросы",
+                  "color": "orange",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Есть события",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 107,
+        "w": 8,
+        "h": 4
+      }
+    },
+    {
+      "id": 65,
+      "title": "Время ответа вебхука",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "quantile_over_time(0.5, {job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", duration=\"duration_ms\" | event=\"webhook.response\" | __error__=\"\" | unwrap duration | __error__=\"\" [$__range]) by (host)",
+          "legendFormat": "Медиана",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        },
+        {
+          "refId": "B",
+          "expr": "quantile_over_time(0.95, {job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", duration=\"duration_ms\" | event=\"webhook.response\" | __error__=\"\" | unwrap duration | __error__=\"\" [$__range]) by (host)",
+          "legendFormat": "p95",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 107,
+        "w": 16,
+        "h": 4
+      }
+    },
+    {
+      "id": 35,
+      "title": "Запросы к вебхуку",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\" | event=\"webhook.response\" | __error__=\"\" | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"http\":{{printf \"%q\" (default \"\" .http)}},\"duration\":{{printf \"%q\" (default \"\" .duration)}},\"received\":{{printf \"%q\" (default \"\" .received)}},\"saved\":{{printf \"%q\" (default \"\" .saved)}}}`",
+          "queryType": "range",
+          "maxLines": 200,
+          "direction": "backward",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID запроса"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть хронологию запроса",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-request_id=${__value.raw:percentencode}&viewPanel=61",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "description": "HTTP 200 означает приём запроса. Для HTTP 401 показываются только безопасные поля журнала.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Время",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": true,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Время",
+              "request_id": "ID запроса",
+              "http": "HTTP",
+              "duration": "Длительность, мс",
+              "received": "Получено",
+              "saved": "Сохранено"
+            },
+            "indexByName": {
+              "Time": 0,
+              "request_id": 1,
+              "http": 2,
+              "duration": 3,
+              "received": 4,
+              "saved": 5
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 111,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "id": 61,
+      "title": "Хронология запроса, объекта, публикации или задачи",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.state\", stage=\"context.stage\", result=\"context.result\", publication_id=\"context.publication_id\", channel=\"context.channel\", scenario=\"context.scenario\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\", selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, filter_task_id=`{{urlquery (default \"\" .task_id)}}` | ((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_offer_id=\"${offer_id:percentencode}\" and offer_id!=\"\") or (filter_publication_id=\"${publication_id:percentencode}\" and publication_id!=\"\") or (filter_task_id=\"${task_id:percentencode}\" and task_id!=\"\")) | (event!=\"publication.created\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | (event!=\"publication.task\" or ((kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") and (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\"))) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"result\":{{printf \"%q\" (default \"\" .result)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
+          "queryType": "range",
+          "maxLines": 200,
+          "direction": "backward",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID объекта"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть публикации объекта",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-offer_id=${__value.raw:percentencode}&viewPanel=63",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID публикации"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть задачи публикации",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-publication_id=${__value.raw:percentencode}&viewPanel=64",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID задачи"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть историю задачи",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-task_id=${__value.raw:percentencode}&viewPanel=61",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID запроса"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть историю запроса",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-request_id=${__value.raw:percentencode}&viewPanel=61",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Результат"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "accepted": {
+                        "text": "Принят",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "duplicate": {
+                        "text": "Дубль",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "skipped": {
+                        "text": "Пропущен",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "rejected": {
+                        "text": "Отклонён",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "not_saved": {
+                        "text": "Не сохранён",
+                        "color": "red",
+                        "index": 4
+                      },
+                      "no_scenario": {
+                        "text": "Сценарий не выбран",
+                        "color": "orange",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Статус задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "success": {
+                        "text": "Успех",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "failed": {
+                        "text": "Ошибка",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "waiting": {
+                        "text": "Ожидает",
+                        "color": "gray",
+                        "index": 2
+                      },
+                      "pending": {
+                        "text": "Готова",
+                        "color": "blue",
+                        "index": 3
+                      },
+                      "queued": {
+                        "text": "В очереди",
+                        "color": "blue",
+                        "index": 4
+                      },
+                      "processing": {
+                        "text": "В работе",
+                        "color": "blue",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Площадка"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk": {
+                        "text": "ВКонтакте",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "ok": {
+                        "text": "Одноклассники",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Состояние"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "tasks": {
+                        "text": "Задачи созданы",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "skipped": {
+                        "text": "Пропущена",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "planning_failed": {
+                        "text": "Ошибка планирования",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Событие"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "webhook.response": {
+                        "text": "Ответ вебхука",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "webhook.offer": {
+                        "text": "Объект вебхука",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "offer.skipped": {
+                        "text": "Объект пропущен",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "publication.created": {
+                        "text": "Публикация создана",
+                        "color": "blue",
+                        "index": 3
+                      },
+                      "publication.task": {
+                        "text": "Задача публикации",
+                        "color": "blue",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Выберите ID в таблицах или задайте его фильтром. События повторного запуска можно найти по ID задачи или публикации.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Время",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": true,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Время",
+              "event": "Событие",
+              "request_id": "ID запроса",
+              "offer_id": "ID объекта",
+              "publication_id": "ID публикации",
+              "task_id": "ID задачи",
+              "code": "Код",
+              "channel": "Площадка",
+              "state": "Состояние",
+              "result": "Результат",
+              "kind": "Тип задачи",
+              "outcome": "Статус задачи"
+            },
+            "indexByName": {
+              "Time": 0,
+              "event": 1,
+              "request_id": 2,
+              "offer_id": 3,
+              "publication_id": 4,
+              "task_id": 5,
+              "code": 6,
+              "channel": 7,
+              "state": 8,
+              "result": 9,
+              "kind": 10,
+              "outcome": 11
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 120,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "id": 62,
+      "title": "Объекты вебхука по запросу или коду",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.status\", stage=\"context.stage\", result=\"context.result\" | event=\"webhook.offer\" | __error__=\"\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_code=`{{urlquery (default \"\" .code)}}` | ((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_code=\"${code:percentencode}\" and code!=\"\")) | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"position\":{{printf \"%q\" (default \"\" .position)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"category\":{{printf \"%q\" (default \"\" .category)}},\"city\":{{printf \"%q\" (default \"\" .city)}},\"price\":{{printf \"%q\" (default \"\" .price)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"stage\":{{printf \"%q\" (default \"\" .stage)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
+          "queryType": "range",
+          "maxLines": 200,
+          "direction": "backward",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID объекта"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть публикации объекта",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-offer_id=${__value.raw:percentencode}&viewPanel=63",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID запроса"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть историю запроса",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-request_id=${__value.raw:percentencode}&viewPanel=61",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Результат"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "accepted": {
+                        "text": "Принят",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "duplicate": {
+                        "text": "Дубль",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "skipped": {
+                        "text": "Пропущен",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "rejected": {
+                        "text": "Отклонён",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "not_saved": {
+                        "text": "Не сохранён",
+                        "color": "red",
+                        "index": 4
+                      },
+                      "no_scenario": {
+                        "text": "Сценарий не выбран",
+                        "color": "orange",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Состояние"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "tasks": {
+                        "text": "Задачи созданы",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "skipped": {
+                        "text": "Пропущена",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "planning_failed": {
+                        "text": "Ошибка планирования",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "description": "Укажите точный код объекта или откройте запрос из списка.",
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Время",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": true,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Время",
+              "request_id": "ID запроса",
+              "offer_id": "ID объекта",
+              "position": "Позиция",
+              "code": "Код",
+              "category": "Категория",
+              "city": "Город",
+              "price": "Цена",
+              "state": "Состояние",
+              "stage": "Этап",
+              "result": "Результат"
+            },
+            "indexByName": {
+              "Time": 0,
+              "request_id": 1,
+              "offer_id": 2,
+              "position": 3,
+              "code": 4,
+              "category": 5,
+              "city": 6,
+              "price": 7,
+              "state": 8,
+              "stage": 9,
+              "result": 10
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 129,
+        "w": 24,
+        "h": 9
+      }
+    },
+    {
+      "id": 63,
+      "title": "Публикации и пропуски по ID объекта",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", offer_id=\"context.offer_id\", publication_id=\"context.publication_id\", channel=\"context.channel\", state=\"context.state\", scenario=\"context.scenario\", result=\"context.result\" | event=~\"publication[.]created|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\" | label_format filter_offer_id=`{{urlquery (default \"\" .offer_id)}}` | filter_offer_id=\"${offer_id:percentencode}\" | offer_id!=\"\" | (event=\"offer.skipped\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"scenario\":{{printf \"%q\" (default \"\" .scenario)}},\"result\":{{printf \"%q\" (default \"\" .result)}}}`",
+          "queryType": "range",
+          "maxLines": 200,
+          "direction": "backward",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID объекта"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть публикации объекта",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-offer_id=${__value.raw:percentencode}&viewPanel=63",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID публикации"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть задачи публикации",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-publication_id=${__value.raw:percentencode}&viewPanel=64",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Результат"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "accepted": {
+                        "text": "Принят",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "duplicate": {
+                        "text": "Дубль",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "skipped": {
+                        "text": "Пропущен",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "rejected": {
+                        "text": "Отклонён",
+                        "color": "red",
+                        "index": 3
+                      },
+                      "not_saved": {
+                        "text": "Не сохранён",
+                        "color": "red",
+                        "index": 4
+                      },
+                      "no_scenario": {
+                        "text": "Сценарий не выбран",
+                        "color": "orange",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Площадка"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk": {
+                        "text": "ВКонтакте",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "ok": {
+                        "text": "Одноклассники",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Состояние"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "tasks": {
+                        "text": "Задачи созданы",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "skipped": {
+                        "text": "Пропущена",
+                        "color": "orange",
+                        "index": 1
+                      },
+                      "planning_failed": {
+                        "text": "Ошибка планирования",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Событие"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "webhook.response": {
+                        "text": "Ответ вебхука",
+                        "color": "blue",
+                        "index": 0
+                      },
+                      "webhook.offer": {
+                        "text": "Объект вебхука",
+                        "color": "blue",
+                        "index": 1
+                      },
+                      "offer.skipped": {
+                        "text": "Объект пропущен",
+                        "color": "orange",
+                        "index": 2
+                      },
+                      "publication.created": {
+                        "text": "Публикация создана",
+                        "color": "blue",
+                        "index": 3
+                      },
+                      "publication.task": {
+                        "text": "Задача публикации",
+                        "color": "blue",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Время",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": true,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Время",
+              "event": "Событие",
+              "offer_id": "ID объекта",
+              "publication_id": "ID публикации",
+              "channel": "Площадка",
+              "state": "Состояние",
+              "scenario": "Сценарий",
+              "result": "Результат"
+            },
+            "indexByName": {
+              "Time": 0,
+              "event": 1,
+              "offer_id": 2,
+              "publication_id": 3,
+              "channel": 4,
+              "state": 5,
+              "scenario": 6,
+              "result": 7
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 138,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 64,
+      "title": "Задачи по ID публикации",
+      "type": "table",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", publication_id=\"context.publication_id\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=\"publication.task\" | __error__=\"\" | label_format selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_publication_id=`{{urlquery (default \"\" .publication_id)}}` | filter_publication_id=\"${publication_id:percentencode}\" | publication_id!=\"\" | (kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") | (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\") | line_format `{\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
+          "queryType": "range",
+          "maxLines": 200,
+          "direction": "backward",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID публикации"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть задачи публикации",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-publication_id=${__value.raw:percentencode}&viewPanel=64",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID задачи"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Открыть историю задачи",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-task_id=${__value.raw:percentencode}&viewPanel=61",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Статус задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "success": {
+                        "text": "Успех",
+                        "color": "green",
+                        "index": 0
+                      },
+                      "failed": {
+                        "text": "Ошибка",
+                        "color": "red",
+                        "index": 1
+                      },
+                      "waiting": {
+                        "text": "Ожидает",
+                        "color": "gray",
+                        "index": 2
+                      },
+                      "pending": {
+                        "text": "Готова",
+                        "color": "blue",
+                        "index": 3
+                      },
+                      "queued": {
+                        "text": "В очереди",
+                        "color": "blue",
+                        "index": 4
+                      },
+                      "processing": {
+                        "text": "В работе",
+                        "color": "blue",
+                        "index": 5
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Время",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "Line",
+            "format": "json",
+            "replace": true,
+            "keepTime": true
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Time": "Время",
+              "publication_id": "ID публикации",
+              "task_id": "ID задачи",
+              "kind": "Тип задачи",
+              "outcome": "Статус задачи"
+            },
+            "indexByName": {
+              "Time": 0,
+              "publication_id": 1,
+              "task_id": 2,
+              "kind": 3,
+              "outcome": 4
+            }
+          }
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 146,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 30,
+      "title": "Ответы POST /offer за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 154,
+        "w": 8,
+        "h": 5
+      },
+      "description": "Оценка Prometheus по классам HTTP. Ответ 2xx показывает результат обработки запроса.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (class) (increase(vk19_webhook_requests_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[$__range]))",
+          "legendFormat": "{{class}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 31,
+      "title": "Объекты по результату за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 8,
+        "y": 154,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",result=\"accepted\"}[$__range]))",
+          "legendFormat": "Приняты",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",result=\"skipped\"}[$__range]))",
+          "legendFormat": "Пропущены",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",result=\"duplicate\"}[$__range]))",
+          "legendFormat": "Дубли",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 32,
+      "title": "Доля дублей за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 154,
+        "w": 8,
+        "h": 5
+      },
+      "description": "Доля среди результатов, записанных в счётчик. «Нет объектов» означает нулевой прирост при наличии счётчиков.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",result=\"duplicate\"}[$__range])) / (sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[$__range])) > 0) or (-1 + (sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[$__range])) == 0))",
+          "legendFormat": "За период",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "-1": {
+                  "text": "Нет объектов"
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 33,
+      "title": "Доля дублей с момента создания файла счётчиков",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 159,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_webhook_duplicate_ratio{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"} and on (instance) (sum by (instance) (vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}) > 0)",
+          "legendFormat": "{{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 34,
+      "title": "Частота ответов POST /offer",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 8,
+        "y": 159,
+        "w": 16,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (class) (rate(vk19_webhook_requests_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[5m]))",
+          "legendFormat": "{{class}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "environment",
+        "label": "Окружение",
+        "type": "custom",
+        "query": "Продакшен : production",
+        "options": [
+          {
+            "text": "Продакшен",
+            "value": "production",
+            "selected": true
+          }
+        ],
+        "current": {
+          "text": "Продакшен",
+          "value": "production"
+        }
+      },
+      {
+        "name": "instance",
+        "label": "Экземпляр Laravel",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(up{job=\"vk19\",environment=~\"${environment:regex}\"}, instance)",
+          "refId": "instance"
+        },
+        "definition": "label_values(up{job=\"vk19\",environment=~\"${environment:regex}\"}, instance)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "Все",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "node",
+        "label": "Хост Node Exporter",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(up{job=\"vk19-node\",environment=~\"${environment:regex}\"}, instance)",
+          "refId": "node"
+        },
+        "definition": "label_values(up{job=\"vk19-node\",environment=~\"${environment:regex}\"}, instance)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "Все",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "type",
+        "label": "Тип задачи",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(vk19_publication_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}, type)",
+          "refId": "type"
+        },
+        "definition": "label_values(vk19_publication_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}, type)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "Все",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "status",
+        "label": "Статус задачи",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(vk19_publication_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}, status)",
+          "refId": "status"
+        },
+        "definition": "label_values(vk19_publication_tasks{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}, status)",
+        "refresh": 2,
+        "multi": true,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": {
+          "text": "Все",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "request_id",
+        "label": "ID запроса",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "code",
+        "label": "Код объекта",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "container",
+        "label": "Контейнер",
+        "type": "custom",
+        "query": "vk19-app : vk19-app,vk19-nginx : vk19-nginx,vk19-mysql : vk19-mysql,vk19-queue : vk19-queue,vk19-scheduler : vk19-scheduler",
+        "options": [
+          {
+            "text": "vk19-app",
+            "value": "vk19-app",
+            "selected": true
+          },
+          {
+            "text": "vk19-nginx",
+            "value": "vk19-nginx",
+            "selected": false
+          },
+          {
+            "text": "vk19-mysql",
+            "value": "vk19-mysql",
+            "selected": false
+          },
+          {
+            "text": "vk19-queue",
+            "value": "vk19-queue",
+            "selected": false
+          },
+          {
+            "text": "vk19-scheduler",
+            "value": "vk19-scheduler",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "Все",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": ".*"
+      },
+      {
+        "name": "channel",
+        "label": "Площадка в журнале",
+        "type": "custom",
+        "query": "Все : all,ВКонтакте : vk,Одноклассники : ok",
+        "options": [
+          {
+            "text": "Все",
+            "value": "all",
+            "selected": true
+          },
+          {
+            "text": "ВКонтакте",
+            "value": "vk",
+            "selected": false
+          },
+          {
+            "text": "Одноклассники",
+            "value": "ok",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "Все",
+          "value": "all"
+        }
+      },
+      {
+        "name": "log_type",
+        "label": "Тип задачи в журнале",
+        "type": "custom",
+        "query": "Все : all,vk_upload_images : vk_upload_images,vk_post : vk_post,vk_like : vk_like,vk_comment : vk_comment,vk_story : vk_story,vk_loop_story : vk_loop_story,vk_end_loop_story : vk_end_loop_story,vk_repost : vk_repost,vk_create_product : vk_create_product,vk_edit_product : vk_edit_product,vk_archive_product : vk_archive_product,ok_post : ok_post,ok_moment : ok_moment,ok_repost : ok_repost,ok_product : ok_product,ok_close_product : ok_close_product,channel_action : channel_action",
+        "options": [
+          {
+            "text": "Все",
+            "value": "all",
+            "selected": true
+          },
+          {
+            "text": "vk_upload_images",
+            "value": "vk_upload_images",
+            "selected": false
+          },
+          {
+            "text": "vk_post",
+            "value": "vk_post",
+            "selected": false
+          },
+          {
+            "text": "vk_like",
+            "value": "vk_like",
+            "selected": false
+          },
+          {
+            "text": "vk_comment",
+            "value": "vk_comment",
+            "selected": false
+          },
+          {
+            "text": "vk_story",
+            "value": "vk_story",
+            "selected": false
+          },
+          {
+            "text": "vk_loop_story",
+            "value": "vk_loop_story",
+            "selected": false
+          },
+          {
+            "text": "vk_end_loop_story",
+            "value": "vk_end_loop_story",
+            "selected": false
+          },
+          {
+            "text": "vk_repost",
+            "value": "vk_repost",
+            "selected": false
+          },
+          {
+            "text": "vk_create_product",
+            "value": "vk_create_product",
+            "selected": false
+          },
+          {
+            "text": "vk_edit_product",
+            "value": "vk_edit_product",
+            "selected": false
+          },
+          {
+            "text": "vk_archive_product",
+            "value": "vk_archive_product",
+            "selected": false
+          },
+          {
+            "text": "ok_post",
+            "value": "ok_post",
+            "selected": false
+          },
+          {
+            "text": "ok_moment",
+            "value": "ok_moment",
+            "selected": false
+          },
+          {
+            "text": "ok_repost",
+            "value": "ok_repost",
+            "selected": false
+          },
+          {
+            "text": "ok_product",
+            "value": "ok_product",
+            "selected": false
+          },
+          {
+            "text": "ok_close_product",
+            "value": "ok_close_product",
+            "selected": false
+          },
+          {
+            "text": "channel_action",
+            "value": "channel_action",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "Все",
+          "value": "all"
+        }
+      },
+      {
+        "name": "log_status",
+        "label": "Статус задачи в журнале",
+        "type": "custom",
+        "query": "Все : all,Ожидает : waiting,Готова : pending,В очереди : queued,В работе : processing,Успех : success,Ошибка : failed",
+        "options": [
+          {
+            "text": "Все",
+            "value": "all",
+            "selected": true
+          },
+          {
+            "text": "Ожидает",
+            "value": "waiting",
+            "selected": false
+          },
+          {
+            "text": "Готова",
+            "value": "pending",
+            "selected": false
+          },
+          {
+            "text": "В очереди",
+            "value": "queued",
+            "selected": false
+          },
+          {
+            "text": "В работе",
+            "value": "processing",
+            "selected": false
+          },
+          {
+            "text": "Успех",
+            "value": "success",
+            "selected": false
+          },
+          {
+            "text": "Ошибка",
+            "value": "failed",
+            "selected": false
+          }
+        ],
+        "current": {
+          "text": "Все",
+          "value": "all"
+        }
+      },
+      {
+        "name": "offer_id",
+        "label": "ID объекта",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "publication_id",
+        "label": "ID публикации",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      },
+      {
+        "name": "task_id",
+        "label": "ID задачи",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  }
+}

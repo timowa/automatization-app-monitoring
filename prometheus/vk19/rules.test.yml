@@ -1,0 +1,74 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 30s
+
+tests:
+  - name: Пустая очередь, отложенные задания и штатные сборщики
+    interval: 30s
+    input_series:
+      - series: 'up{job="vk19",environment="production",instance="fixture:443"}'
+        values: '1+0x12'
+      - series: 'vk19_queue_jobs{job="vk19",environment="production",instance="fixture:443",state="delayed"}'
+        values: '0+0x3 4+0x8'
+      - series: 'vk19_queue_oldest_ready_seconds{job="vk19",environment="production",instance="fixture:443"}'
+        values: '0+0x12'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: Vk19QueueWaiting
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: Vk19QueueWaiting
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: Vk19Unavailable
+        exp_alerts: []
+  - name: Сбой сборщика и два последовательных просроченных резерва
+    interval: 30s
+    input_series:
+      - series: 'up{job="vk19",environment="production",instance="fixture:443"}'
+        values: '1+0x7'
+      - series: 'vk19_collector_up{job="vk19",environment="production",instance="fixture:443",collector="tasks"}'
+        values: '0+0x7'
+      - series: 'vk19_queue_expired_reservations{job="vk19",environment="production",instance="fixture:443"}'
+        values: '0 1 1 0'
+    alert_rule_test:
+      - eval_time: 2m30s
+        alertname: Vk19CollectorFailed
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: Vk19CollectorFailed
+        exp_alerts:
+          - exp_labels: {job: vk19, environment: production, instance: 'fixture:443', collector: tasks}
+            exp_annotations:
+              summary: Сборщик Laravel вернул ошибку
+              description: Проверьте сборщик tasks в журнале приложения.
+              dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=9
+      - eval_time: 30s
+        alertname: Vk19ExpiredReservations
+        exp_alerts: []
+      - eval_time: 1m
+        alertname: Vk19ExpiredReservations
+        exp_alerts:
+          - exp_labels: {job: vk19, environment: production, instance: 'fixture:443'}
+            exp_annotations:
+              summary: Есть задания с истёкшим сроком резервирования
+              description: Проверьте длительность задач и настройки retry_after и таймаута воркеров.
+              dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=22
+  - name: Цель исчезла
+    interval: 30s
+    input_series:
+      - series: 'up{job="vk19",environment="production",instance="fixture:443"}'
+        values: '1 stale'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: Vk19Unavailable
+        exp_alerts: []
+      - eval_time: 2m30s
+        alertname: Vk19Unavailable
+        exp_alerts:
+          - exp_labels: {job: vk19, environment: production}
+            exp_annotations:
+              summary: Laravel недоступен для Prometheus
+              description: Проверьте цель, DNS, VPN, сертификат и доступ к /metriks.
+              dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=1

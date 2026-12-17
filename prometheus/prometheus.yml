@@ -9,6 +9,12 @@ storage:
       time: 15d
       size: 2GB
 
+scrape_config_files:
+  - /etc/prometheus/vk19/*.scrape.yml
+
+rule_files:
+  - /etc/prometheus/vk19/*.rules.yml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:

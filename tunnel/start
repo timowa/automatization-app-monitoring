@@ -1,0 +1,42 @@
+#!/bin/sh
+set -eu
+
+case "${VK19_SSH_USER:-}" in
+  ''|*[!a-zA-Z0-9._-]*) echo 'Укажите выделенного пользователя VK19_SSH_USER.' >&2; exit 1 ;;
+esac
+case "${VK19_SSH_PORT:-}" in
+  ''|*[!0-9]*) echo 'Укажите числовой порт VK19_SSH_PORT.' >&2; exit 1 ;;
+esac
+
+if ! awk 'NF != 3 || $1 != "24it.biz" || $2 != "ssh-ed25519" {exit 1} END {if (NR != 1) exit 1}' /run/secrets/vk19_known_hosts ||
+   ! ssh-keygen -lf /run/secrets/vk19_known_hosts |
+     awk '$2 == "SHA256:Qe9k9SnB0fU/AX/lBGOzjxVyU5ZU4UQUYXUHApYW1U4" {ok=1} END {exit !ok}'; then
+  echo 'Доверенный ключ ED25519 для 24it.biz отсутствует или не совпадает с заданным отпечатком.' >&2
+  exit 1
+fi
+
+umask 077
+cat /run/secrets/vk19_ssh_key > /tmp/vk19_identity
+busybox-extras httpd -p 19101 -h /srv/vk19
+
+# The server key forbids forwarding. Each connection uses a separate read-only
+# command over the same authenticated SSH connection. No direct SSH fallback.
+serve_source() {
+  # Leave headroom in the shared SSH connection. Excess TCP clients wait in
+  # the listener backlog instead of attempting more SSH sessions.
+  busybox-extras tcpsvd -E -c "$3" -b 32 0.0.0.0 "$1" \
+    ssh -q -T -F /dev/null -S /tmp/vk19-control -o BatchMode=yes \
+    -o ProxyCommand=false -l "$VK19_SSH_USER" -p "$VK19_SSH_PORT" 24it.biz "$2" &
+}
+serve_source 19100 node 1
+serve_source 18080 cadvisor 1
+serve_source 13100 loki 4
+
+exec ssh -F /dev/null -NT -M -S /tmp/vk19-control \
+  -o BatchMode=yes -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=yes \
+  -o ServerAliveInterval=20 -o ServerAliveCountMax=3 -o ConnectTimeout=10 \
+  -o UserKnownHostsFile=/run/secrets/vk19_known_hosts -o GlobalKnownHostsFile=/dev/null \
+  -o HostKeyAlias=24it.biz -o HostKeyAlgorithms=ssh-ed25519 -o UpdateHostKeys=no \
+  -o IdentitiesOnly=yes -o IdentityAgent=none -o ForwardAgent=no \
+  -i /tmp/vk19_identity -l "$VK19_SSH_USER" -p "$VK19_SSH_PORT" \
+  24it.biz

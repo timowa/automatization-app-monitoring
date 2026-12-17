@@ -128,3 +128,9 @@ docker compose --env-file .env.example config --quiet
 docker compose --env-file .env.example run --rm --no-deps --entrypoint /bin/promtool \
   prometheus check config /etc/prometheus/prometheus.yml
 ```
+
+## Автопубликации vk19
+
+Русский обзор [«Автопубликации · vk19»](http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19)
+доступен в существующей Grafana. Подключение рабочего Laravel описано в
+[инструкции vk19](prometheus/vk19/README.md).

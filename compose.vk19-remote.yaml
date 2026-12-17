@@ -1,0 +1,40 @@
+services:
+  prometheus:
+    networks: [monitoring, vk19-egress, vk19-private]
+    volumes:
+      - ./prometheus/vk19/remote.scrape.yml:/etc/prometheus/vk19/remote.scrape.yml:ro
+
+  grafana:
+    networks: [monitoring, grafana-access, vk19-private]
+
+  vk19-tunnel:
+    build: ./tunnel
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 64m
+    cpus: 0.25
+    environment:
+      VK19_SSH_USER: ${VK19_SSH_USER:-}
+      VK19_SSH_PORT: ${VK19_SSH_PORT:-22}
+    secrets:
+      - vk19_ssh_key
+      - vk19_known_hosts
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=2m,mode=0700
+    networks:
+      vk19-private: {}
+      vk19-ssh-egress:
+        gw_priority: 1
+
+networks:
+  vk19-private:
+    internal: true
+  vk19-ssh-egress: {}
+
+secrets:
+  vk19_ssh_key:
+    file: ./secrets/vk19_ssh_key
+  vk19_known_hosts:
+    file: ./secrets/vk19_known_hosts

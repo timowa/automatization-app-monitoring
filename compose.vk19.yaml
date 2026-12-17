@@ -1,0 +1,20 @@
+services:
+  prometheus:
+    networks: [monitoring, vk19-egress]
+    secrets: [vk19_metrics_token]
+    volumes:
+      - type: bind
+        source: ./runtime/vk19-scrape.yml
+        target: /etc/prometheus/vk19/production.scrape.yml
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./prometheus/vk19/rules.yml:/etc/prometheus/vk19/production.rules.yml:ro
+
+networks:
+  vk19-egress:
+    driver: bridge
+
+secrets:
+  vk19_metrics_token:
+    file: ./secrets/vk19_metrics_token

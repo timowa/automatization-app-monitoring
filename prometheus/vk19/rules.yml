@@ -1,0 +1,85 @@
+groups:
+  - name: vk19-production
+    interval: 30s
+    labels:
+      environment: production
+    rules:
+      - alert: Vk19Unavailable
+        expr: up{job="vk19",environment="production"} == 0 or absent(up{job="vk19",environment="production"})
+        for: 2m
+        annotations:
+          summary: Laravel недоступен для Prometheus
+          description: Проверьте цель, DNS, VPN, сертификат и доступ к /metriks.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=1
+      - alert: Vk19CollectorFailed
+        expr: vk19_collector_up{job="vk19",environment="production",collector=~"server|queue|tasks|webhooks"} == 0
+        for: 3m
+        annotations:
+          summary: Сборщик Laravel вернул ошибку
+          description: Проверьте сборщик {{ $labels.collector }} в журнале приложения.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=9
+      - alert: Vk19CpuBusy
+        expr: |
+          100 * (1 - sum by (instance) (rate(vk19_system_cpu_ticks_total{job="vk19",environment="production",mode="idle"}[5m]))
+            / sum by (instance) (rate(vk19_system_cpu_ticks_total{job="vk19",environment="production"}[5m]))) > 90
+        for: 10m
+        annotations:
+          summary: CPU по данным Linux, видимым PHP, выше 90%
+          description: Проверьте нагрузку, лимиты PHP-FPM и процессы на хосте.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=2
+      - alert: Vk19MemoryLow
+        expr: |
+          100 * vk19_system_memory_available_bytes{job="vk19",environment="production"}
+            / vk19_system_memory_size_bytes{job="vk19",environment="production"} < 10
+        for: 5m
+        annotations:
+          summary: По данным Linux, видимым PHP, доступно менее 10% памяти
+          description: Проверьте потребление памяти процессами и лимиты PHP-FPM.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=3
+      - alert: Vk19StorageLow
+        expr: |
+          100 * vk19_storage_free_bytes{job="vk19",environment="production"}
+            / vk19_storage_size_bytes{job="vk19",environment="production"} < 15
+        for: 10m
+        annotations:
+          summary: В файловой системе storage свободно менее 15%
+          description: Проверьте объём журналов и свободное место на разделе storage.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=4
+      - alert: Vk19QueueWaiting
+        expr: vk19_queue_oldest_ready_seconds{job="vk19",environment="production"} > 120
+        for: 5m
+        annotations:
+          summary: Готовое задание ждёт более 120 секунд
+          description: Проверьте воркеры и доступность базы очереди.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=5
+      - alert: Vk19StuckTasks
+        expr: |
+          sum by (instance) ((min_over_time(vk19_stuck_tasks{job="vk19",environment="production"}[1m]) > 0)
+            and (count_over_time(vk19_stuck_tasks{job="vk19",environment="production"}[1m]) >= 2)) > 0
+        annotations:
+          summary: Есть задачи без обновления в состоянии выполнения
+          description: Сверьте время обновления задач и состояние воркеров перед повторным запуском.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=6
+      - alert: Vk19ExpiredReservations
+        expr: |
+          (min_over_time(vk19_queue_expired_reservations{job="vk19",environment="production"}[1m]) > 0)
+            and (count_over_time(vk19_queue_expired_reservations{job="vk19",environment="production"}[1m]) >= 2)
+        annotations:
+          summary: Есть задания с истёкшим сроком резервирования
+          description: Проверьте длительность задач и настройки retry_after и таймаута воркеров.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=22
+      - alert: Vk19WebhookErrors
+        expr: increase(vk19_webhook_requests_total{job="vk19",environment="production",class="5xx"}[10m]) >= 3
+        annotations:
+          summary: Оценка числа ответов 5xx достигла трёх за 10 минут
+          description: Проверьте ошибки обработчика и сверяйте точное число ответов по журналу.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=30
+      - alert: Vk19WebhookDuplicates
+        expr: |
+          (sum by (instance) (increase(vk19_webhook_offers_total{job="vk19",environment="production",result="duplicate"}[1h]))
+            / sum by (instance) (increase(vk19_webhook_offers_total{job="vk19",environment="production"}[1h]))) > 0.5
+          and sum by (instance) (increase(vk19_webhook_offers_total{job="vk19",environment="production"}[1h])) >= 20
+        annotations:
+          summary: Доля дублей превышает 50% за час при объёме от 20 записанных результатов
+          description: Проверьте повторные отправки и коды объектов в журнале.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=32

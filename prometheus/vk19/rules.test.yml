@@ -72,3 +72,41 @@ tests:
               summary: Laravel недоступен для Prometheus
               description: Проверьте цель, DNS, VPN, сертификат и доступ к /metriks.
               dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=1
+  - name: Подтверждение и ожидание зависят от причины и длительности задержки
+    interval: 30s
+    input_series:
+      - series: 'vk19_publication_delays{job="vk19",environment="production",reason="unconfirmed"}'
+        values: '1+0x11 0'
+      - series: 'vk19_publication_oldest_delay_seconds{job="vk19",environment="production",reason="blocked"}'
+        values: '3600 3601+30x10 0'
+      - series: 'vk19_publication_oldest_delay_seconds{job="vk19",environment="production",reason="overdue_loop"}'
+        values: '8000+0x12'
+    alert_rule_test:
+      - eval_time: 4m30s
+        alertname: Vk19UnconfirmedDelivery
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: Vk19UnconfirmedDelivery
+        exp_alerts:
+          - exp_labels: {job: vk19, environment: production, reason: unconfirmed}
+            exp_annotations:
+              summary: Площадка не подтвердила отправку
+              description: Сверьте результат на площадке перед повтором задачи.
+              dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=72
+      - eval_time: 5m
+        alertname: Vk19BlockedPublication
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: Vk19BlockedPublication
+        exp_alerts:
+          - exp_labels: {job: vk19, environment: production, reason: blocked}
+            exp_annotations:
+              summary: Зависимая задача ждёт больше часа
+              description: Найдите в списке задач причину ошибки предыдущего шага.
+              dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=73
+      - eval_time: 6m
+        alertname: Vk19UnconfirmedDelivery
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: Vk19BlockedPublication
+        exp_alerts: []

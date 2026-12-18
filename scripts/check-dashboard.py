@@ -46,6 +46,31 @@ def main():
     mode.add_argument("--loki-only", action="store_true")
     args = parser.parse_args()
     dashboard = json.loads(Path("grafana/dashboards/vk19.json").read_text(encoding="utf-8"))
+    panels = {p["id"]: p for p in dashboard["panels"]}
+    assert len(panels) == len(dashboard["panels"])
+    assert dashboard["uid"] == "vk19"
+    assert 'outcome="processing"' in panels[68]["targets"][0]["expr"]
+    assert 'count(sum by (task_key)' in panels[69]["targets"][0]["expr"]
+    assert 'class="2xx"' in panels[70]["targets"][0]["expr"]
+    assert 'context.validation' in panels[35]["targets"][0]["expr"]
+    assert any('result="draft"' in t["expr"] for t in panels[31]["targets"])
+    for panel_id, metric, labels in [
+        (71, "vk19_publications", ("complete", "incomplete", "legacy", "cancelled", "skipped")),
+        (72, "vk19_publication_delays", ("blocked", "stale_dispatch", "unconfirmed", "overdue_loop")),
+        (73, "vk19_publication_oldest_delay_seconds", ("blocked", "stale_dispatch", "unconfirmed", "overdue_loop")),
+    ]:
+        targets = panels[panel_id]["targets"]
+        assert len(targets) == len(labels)
+        for label in labels:
+            assert any(metric in t["expr"] and f'="{label}"' in t["expr"] for t in targets)
+    occupied = set()
+    for panel in panels.values():
+        pos = panel["gridPos"]
+        assert 0 <= pos["x"] < pos["x"] + pos["w"] <= 24
+        for y in range(pos["y"], pos["y"] + pos["h"]):
+            for x in range(pos["x"], pos["x"] + pos["w"]):
+                assert (x, y) not in occupied, panel["id"]
+                occupied.add((x, y))
     rules = []
     failures = []
     for panel in dashboard["panels"]:
@@ -78,7 +103,7 @@ def main():
             except (subprocess.CalledProcessError, ValueError, KeyError, AssertionError):
                 failures.append(label)
         # Sparse event streams and ratios can legitimately be empty.
-        if args.live and not found and panel["id"] not in (27, 33, 35, 61, 62, 63, 64, 65, 66, 67):
+        if args.live and not found and panel["id"] not in (27, 33, 35, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70):
             failures.append(str(panel["id"]))
     if failures:
         raise SystemExit("Failed panel/target checks: " + ", ".join(failures))

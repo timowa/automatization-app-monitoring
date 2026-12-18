@@ -83,3 +83,17 @@ groups:
           summary: Доля дублей превышает 50% за час при объёме от 20 записанных результатов
           description: Проверьте повторные отправки и коды объектов в журнале.
           dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=32
+      - alert: Vk19UnconfirmedDelivery
+        expr: vk19_publication_delays{job="vk19",environment="production",reason="unconfirmed"} > 0
+        for: 5m
+        annotations:
+          summary: Площадка не подтвердила отправку
+          description: Сверьте результат на площадке перед повтором задачи.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=72
+      - alert: Vk19BlockedPublication
+        expr: vk19_publication_oldest_delay_seconds{job="vk19",environment="production",reason="blocked"} > 3600
+        for: 5m
+        annotations:
+          summary: Зависимая задача ждёт больше часа
+          description: Найдите в списке задач причину ошибки предыдущего шага.
+          dashboard: http://127.0.0.1:3000/d/vk19/avtopublikacii-vk19?viewPanel=73

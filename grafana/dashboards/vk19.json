@@ -2756,12 +2756,436 @@
       }
     },
     {
+      "id": 104,
+      "title": "Выполнение публикаций",
+      "type": "row",
+      "gridPos": {
+        "x": 0,
+        "y": 111,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 68,
+      "title": "Попытки за период",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", outcome=\"context.status\", task_key=\"context.task_id\" | event=\"publication.task\" | outcome=\"processing\" | task_key!=\"\" | __error__=\"\" [$__range]))",
+          "legendFormat": "Попытки",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 112,
+        "w": 8,
+        "h": 5
+      },
+      "description": "Каждый переход в выполнение, включая повторные попытки. Источник — журнал за выбранный период."
+    },
+    {
+      "id": 69,
+      "title": "Уникальные задачи за период",
+      "type": "stat",
+      "datasource": {
+        "type": "loki",
+        "uid": "vk19-loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(sum by (task_key) (count_over_time({job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", outcome=\"context.status\", task_key=\"context.task_id\" | event=\"publication.task\" | outcome=\"processing\" | task_key!=\"\" | __error__=\"\" [$__range])))",
+          "legendFormat": "Задачи",
+          "datasource": {
+            "type": "loki",
+            "uid": "vk19-loki"
+          },
+          "queryType": "instant"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "textMode": "value"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 112,
+        "w": 8,
+        "h": 5
+      },
+      "description": "Каждая задача, начавшая выполняться за выбранный период, учитывается один раз. Источник — журнал."
+    },
+    {
+      "id": 70,
+      "title": "Принято запросов за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 16,
+        "y": 112,
+        "w": 8,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum(increase(vk19_webhook_requests_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",class=\"2xx\"}[$__range])) / (sum(increase(vk19_webhook_requests_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[$__range])) > 0)",
+          "legendFormat": "Принято",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      },
+      "description": "Доля ответов 2xx среди всех запросов. При отсутствии запросов процент не рассчитывается."
+    },
+    {
+      "id": 71,
+      "title": "Публикации по состоянию плана сейчас",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 117,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(vk19_publications{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",outcome=\"complete\"})",
+          "legendFormat": "Выполнены",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(vk19_publications{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",outcome=\"incomplete\"})",
+          "legendFormat": "Не завершены",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(vk19_publications{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",outcome=\"skipped\"})",
+          "legendFormat": "Пропущены",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(vk19_publications{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",outcome=\"cancelled\"})",
+          "legendFormat": "Отменены",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "sum(vk19_publications{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",outcome=\"legacy\"})",
+          "legendFormat": "Без снимка плана",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "orientation": "horizontal"
+      },
+      "description": "По всей базе. Полностью выполнены обязательные шаги сохранённого плана. Старые публикации с успешными задачами без снимка плана выделены отдельно. Для сверки подтверждений используйте posting:audit."
+    },
+    {
+      "id": 72,
+      "title": "Требуют проверки сейчас",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 123,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(vk19_publication_delays{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"blocked\"})",
+          "legendFormat": "Зависимости",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "sum(vk19_publication_delays{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"stale_dispatch\"})",
+          "legendFormat": "Очередь",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "sum(vk19_publication_delays{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"overdue_loop\"})",
+          "legendFormat": "Повторы историй",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(vk19_publication_delays{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"unconfirmed\"})",
+          "legendFormat": "Нет подтверждения",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "orientation": "horizontal"
+      },
+      "description": "Зависимые задачи за ошибкой, задержки очереди, просроченные циклы историй и отправки без подтверждения. Проверьте площадку перед повтором."
+    },
+    {
+      "id": 73,
+      "title": "Возраст самой долгой задержки",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 123,
+        "w": 12,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(vk19_publication_oldest_delay_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"blocked\"})",
+          "legendFormat": "Зависимости",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max(vk19_publication_oldest_delay_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"stale_dispatch\"})",
+          "legendFormat": "Очередь",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "max(vk19_publication_oldest_delay_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"overdue_loop\"})",
+          "legendFormat": "Повторы историй",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "max(vk19_publication_oldest_delay_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",reason=\"unconfirmed\"})",
+          "legendFormat": "Нет подтверждения",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name",
+        "orientation": "horizontal"
+      },
+      "description": "От последнего обновления задачи или срока повторной истории. Ноль означает отсутствие задержек."
+    },
+    {
       "id": 102,
       "title": "Вебхуки и путь объекта",
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 111,
+        "y": 130,
         "w": 24,
         "h": 1
       },
@@ -2823,7 +3247,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 112,
+        "y": 131,
         "w": 8,
         "h": 4
       }
@@ -2901,7 +3325,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 112,
+        "y": 131,
         "w": 16,
         "h": 4
       }
@@ -2917,7 +3341,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\" | event=\"webhook.response\" | __error__=\"\" | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"http\":{{printf \"%q\" (default \"\" .http)}},\"duration\":{{printf \"%q\" (default \"\" .duration)}},\"received\":{{printf \"%q\" (default \"\" .received)}},\"saved\":{{printf \"%q\" (default \"\" .saved)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", validation=\"context.validation\" | event=\"webhook.response\" | __error__=\"\" | line_format `{\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"http\":{{printf \"%q\" (default \"\" .http)}},\"duration\":{{printf \"%q\" (default \"\" .duration)}},\"received\":{{printf \"%q\" (default \"\" .received)}},\"saved\":{{printf \"%q\" (default \"\" .saved)}},\"validation\":{{printf \"%q\" (default \"\" .validation)}}}`",
           "queryType": "range",
           "maxLines": 200,
           "direction": "backward",
@@ -2982,7 +3406,8 @@
               "http": "HTTP",
               "duration": "Длительность, мс",
               "received": "Получено",
-              "saved": "Сохранено"
+              "saved": "Сохранено",
+              "validation": "Поля и правила проверки"
             },
             "indexByName": {
               "Time": 0,
@@ -2990,14 +3415,15 @@
               "http": 2,
               "duration": 3,
               "received": 4,
-              "saved": 5
+              "saved": 5,
+              "validation": 6
             }
           }
         }
       ],
       "gridPos": {
         "x": 0,
-        "y": 116,
+        "y": 135,
         "w": 24,
         "h": 9
       }
@@ -3389,7 +3815,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 125,
+        "y": 144,
         "w": 24,
         "h": 9
       }
@@ -3606,7 +4032,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 134,
+        "y": 153,
         "w": 24,
         "h": 9
       }
@@ -3899,7 +4325,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 143,
+        "y": 162,
         "w": 24,
         "h": 8
       },
@@ -4065,7 +4491,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 151,
+        "y": 170,
         "w": 24,
         "h": 8
       },
@@ -4077,7 +4503,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 159,
+        "y": 178,
         "w": 8,
         "h": 5
       },
@@ -4127,7 +4553,7 @@
       "type": "stat",
       "gridPos": {
         "x": 8,
-        "y": 159,
+        "y": 178,
         "w": 8,
         "h": 5
       },
@@ -4171,6 +4597,18 @@
             "type": "prometheus",
             "uid": "prometheus"
           }
+        },
+        {
+          "refId": "D",
+          "expr": "sum(increase(vk19_webhook_offers_total{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",result=\"draft\"}[$__range]))",
+          "legendFormat": "Черновики",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
         }
       ],
       "fieldConfig": {
@@ -4200,7 +4638,7 @@
       "type": "stat",
       "gridPos": {
         "x": 16,
-        "y": 159,
+        "y": 178,
         "w": 8,
         "h": 5
       },
@@ -4260,7 +4698,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 164,
+        "y": 183,
         "w": 8,
         "h": 6
       },
@@ -4313,7 +4751,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 8,
-        "y": 164,
+        "y": 183,
         "w": 16,
         "h": 6
       },
@@ -4660,7 +5098,7 @@
         "name": "log_status",
         "label": "Статус задачи в журнале",
         "type": "custom",
-        "query": "Все : all,Ожидает : waiting,Готова : pending,В очереди : queued,В работе : processing,Успех : success,Ошибка : failed",
+        "query": "Все : all,Ожидает : waiting,Готова : pending,В очереди : queued,В работе : processing,Успех : success,Ошибка : failed,Не требовалось : skipped,Отменено : cancelled",
         "options": [
           {
             "text": "Все",
@@ -4695,6 +5133,16 @@
           {
             "text": "Ошибка",
             "value": "failed",
+            "selected": false
+          },
+          {
+            "text": "Не требовалось",
+            "value": "skipped",
+            "selected": false
+          },
+          {
+            "text": "Отменено",
+            "value": "cancelled",
             "selected": false
           }
         ],

@@ -1,11 +1,13 @@
 """Validate dashboard queries with default filters. Never print log records."""
 import argparse
+import base64
 import json
 import re
 import subprocess
 import time
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 
 def render(expr):
@@ -17,7 +19,21 @@ def render(expr):
         return defaults.get(name, ".*" if fmt == "regex" else "")
 
     expr = re.sub(r"\$\{(\w+):(regex|percentencode)\}", replace, expr)
-    return expr.replace("$__range", "6h")
+    return expr.replace("$__range", "24h")
+
+
+def check_tasks(query):
+    password = Path("secrets/grafana_admin_password").read_bytes().strip()
+    auth = base64.b64encode(b"admin:" + password).decode()
+    payload = {"queries": [dict(query, rawSql=render(query["rawSql"]))]}
+    request = Request("http://127.0.0.1:3000/api/ds/query", json.dumps(payload).encode(),
+                      {"Authorization": "Basic " + auth, "Content-Type": "application/json"})
+    with urlopen(request, timeout=15) as response:
+        result = json.load(response)["results"]["A"]
+    assert not result.get("error")
+    columns = result["frames"][0]["data"]["values"]
+    assert len(columns) == 7 and len(set(columns[0])) == len(columns[0])
+    print("74A", len(columns[0]), flush=True)
 
 
 def execute(query, expr, loki_only):
@@ -26,7 +42,7 @@ def execute(query, expr, loki_only):
         path = "query"
         if query["queryType"] == "range":
             path = "query_range"
-            params.update(start=time.time_ns() - 21600 * 10**9, limit=5)
+            params.update(start=time.time_ns() - 86400 * 10**9, limit=5)
         loki = "http://127.0.0.1:13100" if loki_only else "http://loki:3100"
         url = f"{loki}/loki/api/v1/{path}"
     else:
@@ -49,6 +65,13 @@ def main():
     panels = {p["id"]: p for p in dashboard["panels"]}
     assert len(panels) == len(dashboard["panels"])
     assert dashboard["uid"] == "vk19"
+    assert dashboard["timezone"] == "Europe/Moscow" and dashboard["time"]["from"] == "now-24h"
+    timeline = panels[61]["targets"][0]
+    assert timeline["maxLines"] == 1000 and "selection_log_" not in timeline["expr"]
+    tasks = panels[74]["targets"][0]
+    assert tasks["datasource"]["uid"] == "vk19-tasks" and "$" not in render(tasks["rawSql"])
+    if args.live:
+        check_tasks(tasks)
     assert 'outcome="processing"' in panels[68]["targets"][0]["expr"]
     assert 'count(sum by (task_key)' in panels[69]["targets"][0]["expr"]
     assert 'class="2xx"' in panels[70]["targets"][0]["expr"]
@@ -74,7 +97,7 @@ def main():
     rules = []
     failures = []
     for panel in dashboard["panels"]:
-        if panel["type"] == "row":
+        if panel["type"] == "row" or panel["id"] == 74:
             continue
         found = False
         for query in panel["targets"]:

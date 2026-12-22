@@ -6,9 +6,12 @@ services:
   grafana:
     environment:
       VK19_LOKI_URL: http://loki:3100
-    networks: [vk19-query]
+    networks: [vk19-query, vk19-db]
 
 networks:
+  vk19-db:
+    external: true
+    name: automatization-app-laravel_vk19-network
   vk19-query:
     external: true
     name: vk19-monitoring_query

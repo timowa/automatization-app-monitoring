@@ -6,10 +6,10 @@
     "vk19",
     "laravel"
   ],
-  "timezone": "browser",
+  "timezone": "Europe/Moscow",
   "refresh": "30s",
   "time": {
-    "from": "now-6h",
+    "from": "now-24h",
     "to": "now"
   },
   "panels": [
@@ -3429,6 +3429,63 @@
       }
     },
     {
+      "id": 74,
+      "title": "Задачи публикаций",
+      "type": "table",
+      "gridPos": {
+        "x": 0,
+        "y": 144,
+        "w": 24,
+        "h": 10
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "vk19-tasks"
+      },
+      "description": "Текущее состояние в MySQL независимо от периода. До 1000 задач по убыванию ID. Фильтры ID публикации и задачи применяются вместе. Для конечных статусов время завершения оценено по updated_at и может измениться при последующих правках.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "vk19-tasks"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT id AS `ID задачи`, publication_id AS `ID публикации`, type AS `Тип задачи`, status AS `Статус`,\n DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS `Создана (МСК)`,\n DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS `Обновлена (МСК)`,\n CASE WHEN status IN ('success','failed','skipped','cancelled') THEN DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') END AS `Завершена по обновлению (МСК)`\nFROM publication_tasks\nWHERE ('${publication_id:percentencode}' = '' OR CAST(publication_id AS CHAR) = '${publication_id:percentencode}')\n AND ('${task_id:percentencode}' = '' OR CAST(id AS CHAR) = '${task_id:percentencode}')\nORDER BY id DESC LIMIT 1000"
+        }
+      ],
+      "options": {
+        "showHeader": true
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "minWidth": 110
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ID публикации"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Все события публикации",
+                    "url": "/d/vk19/avtopublikacii-vk19?from=${__from}&to=${__to}&var-publication_id=${__value.raw:percentencode}&viewPanel=61"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": 61,
       "title": "Хронология запроса, объекта, публикации или задачи",
       "type": "table",
@@ -3439,9 +3496,9 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.state\", stage=\"context.stage\", result=\"context.result\", publication_id=\"context.publication_id\", channel=\"context.channel\", scenario=\"context.scenario\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" | label_format selection_channel=\"${channel:percentencode}\", selection_log_type=\"${log_type:percentencode}\", selection_log_status=\"${log_status:percentencode}\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, filter_task_id=`{{urlquery (default \"\" .task_id)}}`, selection_ids=\"${request_id:percentencode}${offer_id:percentencode}${publication_id:percentencode}${task_id:percentencode}\" | (selection_ids=\"\" or (((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_offer_id=\"${offer_id:percentencode}\" and offer_id!=\"\") or (filter_publication_id=\"${publication_id:percentencode}\" and publication_id!=\"\") or (filter_task_id=\"${task_id:percentencode}\" and task_id!=\"\")))) | (event!=\"publication.created\" or (channel=\"${channel:percentencode}\" or selection_channel=~\"all|[.]([*]|%2[Aa])\")) | (event!=\"publication.task\" or ((kind=\"${log_type:percentencode}\" or selection_log_type=~\"all|[.]([*]|%2[Aa])\") and (outcome=\"${log_status:percentencode}\" or selection_log_status=~\"all|[.]([*]|%2[Aa])\"))) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"result\":{{printf \"%q\" (default \"\" .result)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
+          "expr": "{job=\"vk19-monitoring\",environment=\"production\",host=\"vk19\"} | json event=\"event_name\", request_id=\"request_id\", http=\"http_status\", duration=\"duration_ms\", received=\"context.received\", saved=\"context.saved\", offer_id=\"context.offer_id\", position=\"context.position\", code=\"context.code\", category=\"context.category\", city=\"context.city\", price=\"context.price\", state=\"context.state\", stage=\"context.stage\", result=\"context.result\", publication_id=\"context.publication_id\", channel=\"context.channel\", scenario=\"context.scenario\", task_id=\"context.task_id\", kind=\"context.type\", outcome=\"context.status\" | event=~\"webhook[.](response|offer)|publication[.](created|task)|offer[.]skipped\" | __error__=\"\" | label_format filter_request_id=`{{urlquery (default \"\" .request_id)}}`, filter_offer_id=`{{urlquery (default \"\" .offer_id)}}`, filter_publication_id=`{{urlquery (default \"\" .publication_id)}}`, filter_task_id=`{{urlquery (default \"\" .task_id)}}`, selection_ids=\"${request_id:percentencode}${offer_id:percentencode}${publication_id:percentencode}${task_id:percentencode}\" | (selection_ids=\"\" or (((filter_request_id=\"${request_id:percentencode}\" and request_id!=\"\") or (filter_offer_id=\"${offer_id:percentencode}\" and offer_id!=\"\") or (filter_publication_id=\"${publication_id:percentencode}\" and publication_id!=\"\") or (filter_task_id=\"${task_id:percentencode}\" and task_id!=\"\")))) | line_format `{\"event\":{{printf \"%q\" (default \"\" .event)}},\"request_id\":{{printf \"%q\" (default \"\" .request_id)}},\"offer_id\":{{printf \"%q\" (default \"\" .offer_id)}},\"publication_id\":{{printf \"%q\" (default \"\" .publication_id)}},\"task_id\":{{printf \"%q\" (default \"\" .task_id)}},\"code\":{{printf \"%q\" (default \"\" .code)}},\"channel\":{{printf \"%q\" (default \"\" .channel)}},\"state\":{{printf \"%q\" (default \"\" .state)}},\"result\":{{printf \"%q\" (default \"\" .result)}},\"kind\":{{printf \"%q\" (default \"\" .kind)}},\"outcome\":{{printf \"%q\" (default \"\" .outcome)}}}`",
           "queryType": "range",
-          "maxLines": 200,
+          "maxLines": 1000,
           "direction": "backward",
           "datasource": {
             "type": "loki",
@@ -3759,7 +3816,7 @@
           }
         ]
       },
-      "description": "Без фильтра показаны последние события за период (до 200). Выберите ID в таблицах или задайте его фильтром. События повторного запуска можно найти по ID задачи или публикации.",
+      "description": "До 1000 последних событий за период (МСК). Отбор только по ID. Для всей цепочки укажите ID публикации и очистите остальные ID. Фильтры площадки, типа и статуса здесь не применяются.",
       "options": {
         "showHeader": true,
         "sortBy": [
@@ -3815,7 +3872,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 144,
+        "y": 154,
         "w": 24,
         "h": 9
       }
@@ -4032,7 +4089,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 153,
+        "y": 163,
         "w": 24,
         "h": 9
       }
@@ -4325,7 +4382,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 162,
+        "y": 172,
         "w": 24,
         "h": 8
       },
@@ -4491,7 +4548,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 170,
+        "y": 180,
         "w": 24,
         "h": 8
       },
@@ -4503,7 +4560,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 178,
+        "y": 188,
         "w": 8,
         "h": 5
       },
@@ -4553,7 +4610,7 @@
       "type": "stat",
       "gridPos": {
         "x": 8,
-        "y": 178,
+        "y": 188,
         "w": 8,
         "h": 5
       },
@@ -4638,7 +4695,7 @@
       "type": "stat",
       "gridPos": {
         "x": 16,
-        "y": 178,
+        "y": 188,
         "w": 8,
         "h": 5
       },
@@ -4698,7 +4755,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 183,
+        "y": 193,
         "w": 8,
         "h": 6
       },
@@ -4751,7 +4808,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 8,
-        "y": 183,
+        "y": 193,
         "w": 16,
         "h": 6
       },

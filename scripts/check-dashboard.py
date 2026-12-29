@@ -77,6 +77,7 @@ def main():
     for panel_id in (74, 107, 108):
         tasks = panels[panel_id]["targets"][0]
         sql = tasks["rawSql"]
+        assert r"\n" not in sql
         assert "${__from}" in sql and "${__to}" in sql
         assert tasks["datasource"]["uid"] == "vk19-tasks" and "$" not in render(sql)
         if args.live:

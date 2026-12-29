@@ -266,7 +266,7 @@
         "w": 4,
         "h": 4
       },
-      "description": "Задачи в работе без обновления дольше порога Laravel.",
+      "description": "Задачи без обновления на конец выбранного периода. Для каждого типа применяется свой порог.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1599,7 +1599,7 @@
     },
     {
       "id": 14,
-      "title": "Память PHP-FPM · cgroup v2",
+      "title": "Общая память контейнера приложения",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -1615,7 +1615,7 @@
         {
           "refId": "A",
           "expr": "vk19_cgroup_memory_usage_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
-          "legendFormat": "Занято · {{instance}}",
+          "legendFormat": "Всего · {{instance}}",
           "instant": false,
           "range": true,
           "format": "time_series",
@@ -1661,11 +1661,11 @@
           "mode": "multi"
         }
       },
-      "description": "График лимита появляется, если у контейнера задана соответствующая квота cgroup."
+      "description": "Вся память контейнера, включая кеш файлов, процессы PHP и команды сборки. Лимит виден при наличии квоты."
     },
     {
       "id": 15,
-      "title": "CPU PHP-FPM · cgroup v2",
+      "title": "CPU контейнера приложения",
       "type": "timeseries",
       "gridPos": {
         "x": 8,
@@ -1731,7 +1731,7 @@
     },
     {
       "id": 16,
-      "title": "Ограничение CPU PHP-FPM · cgroup v2",
+      "title": "Ограничение CPU контейнера приложения",
       "type": "timeseries",
       "gridPos": {
         "x": 16,
@@ -1784,6 +1784,151 @@
       }
     },
     {
+      "id": 105,
+      "title": "Состав памяти контейнера приложения",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 53,
+        "w": 16,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_cgroup_memory_anon_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Анонимная память",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "vk19_cgroup_memory_file_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Файлы и кеш",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "vk19_cgroup_memory_kernel_bytes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Ядро",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "max(container_memory_working_set_bytes{job=~\"vk19-cadvisor|cadvisor\",environment=~\"${environment:regex}\",host=\"vk19\",name=\"vk19-app\"})",
+          "legendFormat": "Рабочий набор",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Анонимная память включает выделения процессов. Файловая память включает кеш и общую память. Рабочий набор исключает неактивный файловый кеш."
+    },
+    {
+      "id": 106,
+      "title": "Процессы PHP-FPM",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 16,
+        "y": 53,
+        "w": 8,
+        "h": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "vk19_fpm_processes{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
+          "legendFormat": "Процессы · {{instance}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "spanNulls": false,
+            "showPoints": "never"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "description": "Число процессов PHP-FPM вместе с главным процессом."
+    },
+    {
       "id": 103,
       "title": "Контейнеры vk19",
       "type": "row",
@@ -1791,7 +1936,7 @@
       "panels": [],
       "gridPos": {
         "x": 0,
-        "y": 53,
+        "y": 59,
         "w": 24,
         "h": 1
       }
@@ -1892,7 +2037,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 60,
         "w": 24,
         "h": 7
       }
@@ -1928,7 +2073,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 61,
+        "y": 67,
         "w": 12,
         "h": 7
       }
@@ -1964,7 +2109,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 61,
+        "y": 67,
         "w": 12,
         "h": 7
       }
@@ -2000,7 +2145,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 68,
+        "y": 74,
         "w": 12,
         "h": 7
       }
@@ -2036,7 +2181,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 68,
+        "y": 74,
         "w": 12,
         "h": 7
       }
@@ -2085,7 +2230,7 @@
       "description": "Ряды появятся при наличии дисковых счётчиков в cAdvisor.",
       "gridPos": {
         "x": 0,
-        "y": 75,
+        "y": 81,
         "w": 24,
         "h": 7
       }
@@ -2096,7 +2241,7 @@
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 82,
+        "y": 88,
         "w": 24,
         "h": 1
       },
@@ -2109,7 +2254,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 83,
+        "y": 89,
         "w": 12,
         "h": 6
       },
@@ -2182,15 +2327,15 @@
     },
     {
       "id": 22,
-      "title": "Просроченные резервы и сбои Laravel",
+      "title": "Просроченные резервы Laravel",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 83,
+        "y": 89,
         "w": 12,
         "h": 6
       },
-      "description": "Сбои показывают текущее число сохранённых записей failed_jobs.",
+      "description": "Число просроченных резервов на момент каждого опроса в выбранном интервале. Один резерв может сохраняться несколько опросов.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -2200,18 +2345,6 @@
           "refId": "A",
           "expr": "vk19_queue_expired_reservations{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
           "legendFormat": "Просроченные резервы · {{instance}}",
-          "instant": false,
-          "range": true,
-          "format": "time_series",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          }
-        },
-        {
-          "refId": "B",
-          "expr": "vk19_queue_failed_jobs{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
-          "legendFormat": "Сохранённые сбои · {{instance}}",
           "instant": false,
           "range": true,
           "format": "time_series",
@@ -2247,12 +2380,161 @@
       }
     },
     {
+      "id": 107,
+      "title": "Сбои Laravel за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 95,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "vk19-tasks"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "vk19-tasks"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COUNT(failed_at) AS `Сбои` FROM failed_jobs WHERE failed_at >= DATE_ADD(FROM_UNIXTIME(${__from} / 1000), INTERVAL 3 HOUR) AND failed_at < DATE_ADD(FROM_UNIXTIME(${__to} / 1000), INTERVAL 3 HOUR)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name"
+      },
+      "description": "Сохранённые записи по дате сбоя. Повторный сбой той же задачи считается отдельно. Удалённые записи недоступны."
+    },
+    {
+      "id": 108,
+      "title": "Ошибки публикаций за период",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 95,
+        "w": 12,
+        "h": 5
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "vk19-tasks"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "vk19-tasks"
+          },
+          "rawQuery": true,
+          "format": "table",
+          "rawSql": "SELECT COUNT(*) AS `Всего`, COUNT(CASE WHEN LEFT(type,3)='vk_' THEN 1 END) AS `ВКонтакте`, COUNT(CASE WHEN LEFT(type,3)='ok_' THEN 1 END) AS `Одноклассники` FROM publication_tasks WHERE status='failed' AND updated_at >= DATE_ADD(FROM_UNIXTIME(${__from} / 1000), INTERVAL 3 HOUR) AND updated_at < DATE_ADD(FROM_UNIXTIME(${__to} / 1000), INTERVAL 3 HOUR)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "value_and_name"
+      },
+      "description": "Задачи со статусом ошибки и последним обновлением за период. Все попытки доступны в журнале завершений."
+    },
+    {
+      "id": 109,
+      "title": "Пик просроченных резервов",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 95,
+        "w": 6,
+        "h": 5
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max_over_time(vk19_queue_expired_reservations{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}[$__range])",
+          "legendFormat": "{{instance}}",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "noValue": "Нет данных",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "graphMode": "none",
+        "colorMode": "value",
+        "textMode": "auto"
+      },
+      "description": "Максимальное число одновременно просроченных резервов за выбранное время."
+    },
+    {
       "id": 23,
       "title": "Текущие состояния задач публикации",
       "type": "table",
       "gridPos": {
         "x": 0,
-        "y": 89,
+        "y": 100,
         "w": 12,
         "h": 7
       },
@@ -2415,7 +2697,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 89,
+        "y": 100,
         "w": 12,
         "h": 7
       },
@@ -2468,7 +2750,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 96,
+        "y": 107,
         "w": 12,
         "h": 5
       },
@@ -2517,11 +2799,11 @@
     },
     {
       "id": 26,
-      "title": "Порог зависания",
+      "title": "Пороги зависания по операциям",
       "type": "stat",
       "gridPos": {
         "x": 12,
-        "y": 96,
+        "y": 107,
         "w": 12,
         "h": 5
       },
@@ -2532,8 +2814,56 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "vk19_task_stuck_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\"}",
-          "legendFormat": "{{instance}}",
+          "expr": "max(vk19_task_processing_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"} == 120)",
+          "legendFormat": "Обычные",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "B",
+          "expr": "max(vk19_task_processing_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"} == 150)",
+          "legendFormat": "Удаление видео",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "C",
+          "expr": "max(vk19_task_processing_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"} == 210)",
+          "legendFormat": "Истории и товары",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "D",
+          "expr": "max(vk19_task_processing_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"} == 240)",
+          "legendFormat": "Загрузка видео",
+          "instant": true,
+          "range": false,
+          "format": "time_series",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        },
+        {
+          "refId": "E",
+          "expr": "max(vk19_task_processing_threshold_seconds{job=\"vk19\",environment=~\"${environment:regex}\",instance=~\"${instance:regex}\",type=~\"${type:regex}\"} == 630)",
+          "legendFormat": "Загрузка фото",
           "instant": true,
           "range": false,
           "format": "time_series",
@@ -2561,8 +2891,9 @@
         },
         "graphMode": "none",
         "colorMode": "value",
-        "textMode": "auto"
-      }
+        "textMode": "value_and_name"
+      },
+      "description": "Время без обновления для выполняемых задач. Учитывается фильтр типа задачи. Для неизвестных типов действует резервный порог Laravel."
     },
     {
       "id": 27,
@@ -2721,7 +3052,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 101,
+        "y": 112,
         "w": 16,
         "h": 10
       },
@@ -2780,7 +3111,7 @@
       },
       "gridPos": {
         "x": 16,
-        "y": 101,
+        "y": 112,
         "w": 8,
         "h": 10
       }
@@ -2791,7 +3122,7 @@
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 111,
+        "y": 122,
         "w": 24,
         "h": 1
       },
@@ -2836,7 +3167,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 112,
+        "y": 123,
         "w": 8,
         "h": 5
       },
@@ -2880,7 +3211,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 112,
+        "y": 123,
         "w": 8,
         "h": 5
       },
@@ -2892,7 +3223,7 @@
       "type": "stat",
       "gridPos": {
         "x": 16,
-        "y": 112,
+        "y": 123,
         "w": 8,
         "h": 5
       },
@@ -2942,7 +3273,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 117,
+        "y": 128,
         "w": 24,
         "h": 6
       },
@@ -3041,7 +3372,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 123,
+        "y": 134,
         "w": 12,
         "h": 7
       },
@@ -3128,7 +3459,7 @@
       "type": "stat",
       "gridPos": {
         "x": 12,
-        "y": 123,
+        "y": 134,
         "w": 12,
         "h": 7
       },
@@ -3215,7 +3546,7 @@
       "type": "row",
       "gridPos": {
         "x": 0,
-        "y": 130,
+        "y": 141,
         "w": 24,
         "h": 1
       },
@@ -3277,7 +3608,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 131,
+        "y": 142,
         "w": 8,
         "h": 4
       }
@@ -3355,7 +3686,7 @@
       },
       "gridPos": {
         "x": 8,
-        "y": 131,
+        "y": 142,
         "w": 16,
         "h": 4
       }
@@ -3453,7 +3784,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 135,
+        "y": 146,
         "w": 24,
         "h": 9
       }
@@ -3464,7 +3795,7 @@
       "type": "table",
       "gridPos": {
         "x": 0,
-        "y": 144,
+        "y": 155,
         "w": 24,
         "h": 10
       },
@@ -3472,7 +3803,7 @@
         "type": "mysql",
         "uid": "vk19-tasks"
       },
-      "description": "Текущее состояние в MySQL независимо от периода. До 1000 задач по убыванию ID. Фильтры ID публикации и задачи применяются вместе. Для конечных статусов время завершения оценено по updated_at и может измениться при последующих правках.",
+      "description": "До 1000 задач, созданных или последний раз обновлённых за выбранный период. Статус текущий. Завершение оценено по времени обновления.",
       "targets": [
         {
           "refId": "A",
@@ -3482,7 +3813,7 @@
           },
           "rawQuery": true,
           "format": "table",
-          "rawSql": "SELECT id AS `ID задачи`, publication_id AS `ID публикации`, type AS `Тип задачи`, status AS `Статус`,\n DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS `Создана (МСК)`,\n DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS `Обновлена (МСК)`,\n CASE WHEN status IN ('success','failed','skipped','cancelled') THEN DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') END AS `Завершена по обновлению (МСК)`\nFROM publication_tasks\nWHERE ('${publication_id:percentencode}' = '' OR CAST(publication_id AS CHAR) = '${publication_id:percentencode}')\n AND ('${task_id:percentencode}' = '' OR CAST(id AS CHAR) = '${task_id:percentencode}')\nORDER BY id DESC LIMIT 1000"
+          "rawSql": "SELECT id AS `ID задачи`, publication_id AS `ID публикации`, type AS `Тип задачи`, status AS `Статус`,\n DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS `Создана (МСК)`,\n DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') AS `Обновлена (МСК)`,\n CASE WHEN status IN ('success','failed','skipped','cancelled') THEN DATE_FORMAT(updated_at, '%Y-%m-%d %H:%i:%s') END AS `Завершена по обновлению (МСК)`\nFROM publication_tasks\nWHERE (created_at >= DATE_ADD(FROM_UNIXTIME(${__from} / 1000), INTERVAL 3 HOUR) AND created_at < DATE_ADD(FROM_UNIXTIME(${__to} / 1000), INTERVAL 3 HOUR) OR updated_at >= DATE_ADD(FROM_UNIXTIME(${__from} / 1000), INTERVAL 3 HOUR) AND updated_at < DATE_ADD(FROM_UNIXTIME(${__to} / 1000), INTERVAL 3 HOUR))\\n AND ('${publication_id:percentencode}' = '' OR CAST(publication_id AS CHAR) = '${publication_id:percentencode}')\n AND ('${task_id:percentencode}' = '' OR CAST(id AS CHAR) = '${task_id:percentencode}')\nORDER BY id DESC LIMIT 1000"
         }
       ],
       "options": {
@@ -4076,7 +4407,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 154,
+        "y": 165,
         "w": 24,
         "h": 9
       }
@@ -4293,7 +4624,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 163,
+        "y": 174,
         "w": 24,
         "h": 9
       }
@@ -4586,7 +4917,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 172,
+        "y": 183,
         "w": 24,
         "h": 8
       },
@@ -4839,7 +5170,7 @@
       ],
       "gridPos": {
         "x": 0,
-        "y": 180,
+        "y": 191,
         "w": 24,
         "h": 8
       },
@@ -4851,7 +5182,7 @@
       "type": "stat",
       "gridPos": {
         "x": 0,
-        "y": 188,
+        "y": 199,
         "w": 8,
         "h": 5
       },
@@ -4901,7 +5232,7 @@
       "type": "stat",
       "gridPos": {
         "x": 8,
-        "y": 188,
+        "y": 199,
         "w": 8,
         "h": 5
       },
@@ -4986,7 +5317,7 @@
       "type": "stat",
       "gridPos": {
         "x": 16,
-        "y": 188,
+        "y": 199,
         "w": 8,
         "h": 5
       },
@@ -5046,7 +5377,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 193,
+        "y": 204,
         "w": 8,
         "h": 6
       },
@@ -5099,7 +5430,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 8,
-        "y": 193,
+        "y": 204,
         "w": 16,
         "h": 6
       },

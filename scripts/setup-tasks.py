@@ -29,7 +29,8 @@ if __name__ == "__main__":
     account = "'grafana_tasks'@'172.18.0.0/16'"
     sql = f"""CREATE USER {account} IDENTIFIED BY '{password}' WITH MAX_USER_CONNECTIONS 3;
 GRANT SELECT (id, publication_id, type, status, created_at, updated_at)
-ON vk19.publication_tasks TO {account};"""
+ON vk19.publication_tasks TO {account};
+GRANT SELECT (failed_at) ON vk19.failed_jobs TO {account};"""
     subprocess.run(["docker", "exec", "-i", "vk19-mysql", "sh", "-ec",
                     'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot'],
                    input=sql, text=True, check=True, stderr=subprocess.DEVNULL)

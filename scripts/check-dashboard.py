@@ -19,10 +19,12 @@ def render(expr):
         return defaults.get(name, ".*" if fmt == "regex" else "")
 
     expr = re.sub(r"\$\{(\w+):(regex|percentencode)\}", replace, expr)
-    return expr.replace("$__range", "24h")
+    end = int(time.time() * 1000)
+    return (expr.replace("$__range", "24h").replace("${__from}", str(end - 86400000))
+            .replace("${__to}", str(end)))
 
 
-def check_tasks(query):
+def check_tasks(panel_id, query):
     password = Path("secrets/grafana_admin_password").read_bytes().strip()
     auth = base64.b64encode(b"admin:" + password).decode()
     payload = {"queries": [dict(query, rawSql=render(query["rawSql"]))]}
@@ -32,8 +34,12 @@ def check_tasks(query):
         result = json.load(response)["results"]["A"]
     assert not result.get("error")
     columns = result["frames"][0]["data"]["values"]
-    assert len(columns) == 7 and len(set(columns[0])) == len(columns[0])
-    print("74A", len(columns[0]), flush=True)
+    if panel_id == 74:
+        assert len(columns) == 7 and len(set(columns[0])) == len(columns[0])
+    else:
+        assert len(columns) == (1 if panel_id == 107 else 3)
+        assert all(len(col) == 1 and int(col[0]) >= 0 for col in columns)
+    print(f"{panel_id}A", len(columns[0]), flush=True)
 
 
 def execute(query, expr, loki_only):
@@ -68,10 +74,13 @@ def main():
     assert dashboard["timezone"] == "Europe/Moscow" and dashboard["time"]["from"] == "now-24h"
     timeline = panels[61]["targets"][0]
     assert timeline["maxLines"] == 1000 and "selection_log_" not in timeline["expr"]
-    tasks = panels[74]["targets"][0]
-    assert tasks["datasource"]["uid"] == "vk19-tasks" and "$" not in render(tasks["rawSql"])
-    if args.live:
-        check_tasks(tasks)
+    for panel_id in (74, 107, 108):
+        tasks = panels[panel_id]["targets"][0]
+        sql = tasks["rawSql"]
+        assert "${__from}" in sql and "${__to}" in sql
+        assert tasks["datasource"]["uid"] == "vk19-tasks" and "$" not in render(sql)
+        if args.live:
+            check_tasks(panel_id, tasks)
     assert 'outcome="processing"' in panels[68]["targets"][0]["expr"]
     assert 'count(sum by (task_key)' in panels[69]["targets"][0]["expr"]
     assert 'class="2xx"' in panels[70]["targets"][0]["expr"]
@@ -97,7 +106,7 @@ def main():
     rules = []
     failures = []
     for panel in dashboard["panels"]:
-        if panel["type"] == "row" or panel["id"] == 74:
+        if panel["type"] == "row" or panel["id"] in (74, 107, 108):
             continue
         found = False
         for query in panel["targets"]:

@@ -2349,6 +2349,21 @@
                       },
                       "other": {
                         "text": "Другой тип"
+                      },
+                      "vk_check_videos": {
+                        "text": "VK · Проверка видео"
+                      },
+                      "vk_upload_video": {
+                        "text": "VK · Загрузка видео"
+                      },
+                      "vk_delete_archive_video": {
+                        "text": "VK · Удаление видео после архивации"
+                      },
+                      "ok_check_videos": {
+                        "text": "ОК · Проверка видео"
+                      },
+                      "ok_upload_video": {
+                        "text": "ОК · Загрузка видео"
                       }
                     }
                   }
@@ -2638,6 +2653,21 @@
                       },
                       "other": {
                         "text": "Другой тип"
+                      },
+                      "vk_check_videos": {
+                        "text": "VK · Проверка видео"
+                      },
+                      "vk_upload_video": {
+                        "text": "VK · Загрузка видео"
+                      },
+                      "vk_delete_archive_video": {
+                        "text": "VK · Удаление видео после архивации"
+                      },
+                      "ok_check_videos": {
+                        "text": "ОК · Проверка видео"
+                      },
+                      "ok_upload_video": {
+                        "text": "ОК · Загрузка видео"
                       }
                     }
                   }
@@ -3481,6 +3511,93 @@
                 ]
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Тип задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk_upload_images": {
+                        "text": "VK · Загрузка фото"
+                      },
+                      "vk_post": {
+                        "text": "VK · Пост"
+                      },
+                      "vk_like": {
+                        "text": "VK · Отметка «Нравится»"
+                      },
+                      "vk_comment": {
+                        "text": "VK · Комментарий"
+                      },
+                      "vk_story": {
+                        "text": "VK · История"
+                      },
+                      "vk_loop_story": {
+                        "text": "VK · Циклическая история"
+                      },
+                      "vk_end_loop_story": {
+                        "text": "VK · Остановка циклической истории"
+                      },
+                      "vk_repost": {
+                        "text": "VK · Репост"
+                      },
+                      "vk_create_product": {
+                        "text": "VK · Создание товара"
+                      },
+                      "vk_edit_product": {
+                        "text": "VK · Редактирование товара"
+                      },
+                      "vk_archive_product": {
+                        "text": "VK · Архивация товара"
+                      },
+                      "ok_post": {
+                        "text": "ОК · Пост"
+                      },
+                      "ok_moment": {
+                        "text": "ОК · Момент"
+                      },
+                      "ok_repost": {
+                        "text": "ОК · Репост"
+                      },
+                      "ok_product": {
+                        "text": "ОК · Товар"
+                      },
+                      "ok_close_product": {
+                        "text": "ОК · Закрытие товара"
+                      },
+                      "channel_action": {
+                        "text": "Действие канала"
+                      },
+                      "other": {
+                        "text": "Другой тип"
+                      },
+                      "vk_check_videos": {
+                        "text": "VK · Проверка видео"
+                      },
+                      "vk_upload_video": {
+                        "text": "VK · Загрузка видео"
+                      },
+                      "vk_delete_archive_video": {
+                        "text": "VK · Удаление видео после архивации"
+                      },
+                      "ok_check_videos": {
+                        "text": "ОК · Проверка видео"
+                      },
+                      "ok_upload_video": {
+                        "text": "ОК · Загрузка видео"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       }
@@ -3811,6 +3928,93 @@
                 "value": {
                   "type": "color-text"
                 }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Тип задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk_upload_images": {
+                        "text": "VK · Загрузка фото"
+                      },
+                      "vk_post": {
+                        "text": "VK · Пост"
+                      },
+                      "vk_like": {
+                        "text": "VK · Отметка «Нравится»"
+                      },
+                      "vk_comment": {
+                        "text": "VK · Комментарий"
+                      },
+                      "vk_story": {
+                        "text": "VK · История"
+                      },
+                      "vk_loop_story": {
+                        "text": "VK · Циклическая история"
+                      },
+                      "vk_end_loop_story": {
+                        "text": "VK · Остановка циклической истории"
+                      },
+                      "vk_repost": {
+                        "text": "VK · Репост"
+                      },
+                      "vk_create_product": {
+                        "text": "VK · Создание товара"
+                      },
+                      "vk_edit_product": {
+                        "text": "VK · Редактирование товара"
+                      },
+                      "vk_archive_product": {
+                        "text": "VK · Архивация товара"
+                      },
+                      "ok_post": {
+                        "text": "ОК · Пост"
+                      },
+                      "ok_moment": {
+                        "text": "ОК · Момент"
+                      },
+                      "ok_repost": {
+                        "text": "ОК · Репост"
+                      },
+                      "ok_product": {
+                        "text": "ОК · Товар"
+                      },
+                      "ok_close_product": {
+                        "text": "ОК · Закрытие товара"
+                      },
+                      "channel_action": {
+                        "text": "Действие канала"
+                      },
+                      "other": {
+                        "text": "Другой тип"
+                      },
+                      "vk_check_videos": {
+                        "text": "VK · Проверка видео"
+                      },
+                      "vk_upload_video": {
+                        "text": "VK · Загрузка видео"
+                      },
+                      "vk_delete_archive_video": {
+                        "text": "VK · Удаление видео после архивации"
+                      },
+                      "ok_check_videos": {
+                        "text": "ОК · Проверка видео"
+                      },
+                      "ok_upload_video": {
+                        "text": "ОК · Загрузка видео"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -4504,6 +4708,93 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Тип задачи"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "vk_upload_images": {
+                        "text": "VK · Загрузка фото"
+                      },
+                      "vk_post": {
+                        "text": "VK · Пост"
+                      },
+                      "vk_like": {
+                        "text": "VK · Отметка «Нравится»"
+                      },
+                      "vk_comment": {
+                        "text": "VK · Комментарий"
+                      },
+                      "vk_story": {
+                        "text": "VK · История"
+                      },
+                      "vk_loop_story": {
+                        "text": "VK · Циклическая история"
+                      },
+                      "vk_end_loop_story": {
+                        "text": "VK · Остановка циклической истории"
+                      },
+                      "vk_repost": {
+                        "text": "VK · Репост"
+                      },
+                      "vk_create_product": {
+                        "text": "VK · Создание товара"
+                      },
+                      "vk_edit_product": {
+                        "text": "VK · Редактирование товара"
+                      },
+                      "vk_archive_product": {
+                        "text": "VK · Архивация товара"
+                      },
+                      "ok_post": {
+                        "text": "ОК · Пост"
+                      },
+                      "ok_moment": {
+                        "text": "ОК · Момент"
+                      },
+                      "ok_repost": {
+                        "text": "ОК · Репост"
+                      },
+                      "ok_product": {
+                        "text": "ОК · Товар"
+                      },
+                      "ok_close_product": {
+                        "text": "ОК · Закрытие товара"
+                      },
+                      "channel_action": {
+                        "text": "Действие канала"
+                      },
+                      "other": {
+                        "text": "Другой тип"
+                      },
+                      "vk_check_videos": {
+                        "text": "VK · Проверка видео"
+                      },
+                      "vk_upload_video": {
+                        "text": "VK · Загрузка видео"
+                      },
+                      "vk_delete_archive_video": {
+                        "text": "VK · Удаление видео после архивации"
+                      },
+                      "ok_check_videos": {
+                        "text": "ОК · Проверка видео"
+                      },
+                      "ok_upload_video": {
+                        "text": "ОК · Загрузка видео"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -5053,7 +5344,7 @@
         "name": "log_type",
         "label": "Тип задачи в журнале",
         "type": "custom",
-        "query": "Все : all,vk_upload_images : vk_upload_images,vk_post : vk_post,vk_like : vk_like,vk_comment : vk_comment,vk_story : vk_story,vk_loop_story : vk_loop_story,vk_end_loop_story : vk_end_loop_story,vk_repost : vk_repost,vk_create_product : vk_create_product,vk_edit_product : vk_edit_product,vk_archive_product : vk_archive_product,ok_post : ok_post,ok_moment : ok_moment,ok_repost : ok_repost,ok_product : ok_product,ok_close_product : ok_close_product,channel_action : channel_action",
+        "query": "Все : all,vk_upload_images : vk_upload_images,vk_post : vk_post,vk_like : vk_like,vk_comment : vk_comment,vk_story : vk_story,vk_loop_story : vk_loop_story,vk_end_loop_story : vk_end_loop_story,vk_repost : vk_repost,vk_create_product : vk_create_product,vk_edit_product : vk_edit_product,vk_archive_product : vk_archive_product,ok_post : ok_post,ok_moment : ok_moment,ok_repost : ok_repost,ok_product : ok_product,ok_close_product : ok_close_product,channel_action : channel_action,VK · Проверка видео : vk_check_videos,VK · Загрузка видео : vk_upload_video,VK · Удаление видео после архивации : vk_delete_archive_video,ОК · Проверка видео : ok_check_videos,ОК · Загрузка видео : ok_upload_video",
         "options": [
           {
             "text": "Все",
@@ -5143,6 +5434,31 @@
           {
             "text": "channel_action",
             "value": "channel_action",
+            "selected": false
+          },
+          {
+            "text": "VK · Проверка видео",
+            "value": "vk_check_videos",
+            "selected": false
+          },
+          {
+            "text": "VK · Загрузка видео",
+            "value": "vk_upload_video",
+            "selected": false
+          },
+          {
+            "text": "VK · Удаление видео после архивации",
+            "value": "vk_delete_archive_video",
+            "selected": false
+          },
+          {
+            "text": "ОК · Проверка видео",
+            "value": "ok_check_videos",
+            "selected": false
+          },
+          {
+            "text": "ОК · Загрузка видео",
+            "value": "ok_upload_video",
             "selected": false
           }
         ],
